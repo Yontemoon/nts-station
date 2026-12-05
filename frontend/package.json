@@ -29,7 +29,8 @@
     "@tanstack/react-router-devtools": "^1.167.3",
     "daisyui": "^5.8.1",
     "electron-updater": "^6.8.9",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config-prettier": "^3.0.1",

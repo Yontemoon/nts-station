@@ -1,8 +1,9 @@
 import { resolve } from 'path'
 import { defineConfig } from 'electron-vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
-import react from '@vitejs/plugin-react'
+// import react from '@vitejs/plugin-react'
 import viteReact from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   main: {},
@@ -20,10 +21,9 @@ export default defineConfig({
         target: 'react',
         autoCodeSplitting: true
       }),
-      react(),
+      tailwindcss(),
+      // react(),
       viteReact()
-
-      // ...,
     ]
   }
 })

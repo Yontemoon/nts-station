@@ -2,8 +2,8 @@ import { defineConfig } from 'eslint/config'
 import tseslint from '@electron-toolkit/eslint-config-ts'
 import eslintConfigPrettier from '@electron-toolkit/eslint-config-prettier'
 import eslintPluginReact from 'eslint-plugin-react'
-// import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
-// import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
+import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
+import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
 import { tanstackConfig } from '@tanstack/eslint-config'
 
 export default defineConfig(
@@ -32,9 +32,9 @@ export default defineConfig(
       'sort-imports': 'off',
       '@typescript-eslint/array-type': 'off',
       '@typescript-eslint/require-await': 'off',
-      'pnpm/json-enforce-catalog': 'off'
-      // ...eslintPluginReactHooks.configs.recommended.rules,
-      // ...eslintPluginReactRefresh.configs.vite.rules
+      'pnpm/json-enforce-catalog': 'off',
+      ...eslintPluginReactHooks.configs.recommended.rules,
+      ...eslintPluginReactRefresh.configs.vite.rules
     }
   },
   eslintConfigPrettier

@@ -1,8 +1,66 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
 
+export type WindowMode = 'full' | 'mini'
+
+export type PlayerState = {
+  channel: '1' | '2' | null
+  playing: boolean
+  title: string | null
+}
+
+export type PlayerCommand = { type: 'toggle' } | { type: 'play'; channel: '1' | '2' }
+
+export type Result<T> =
+  | { ok: true; data: T }
+  /** signedOut: the session is gone (expired/revoked); send the user to sign in. */
+  | { ok: false; error: string; signedOut?: boolean }
+
+export type SessionUser = {
+  id: string
+  email: string
+  displayName: string | null
+}
+
+export type FavouriteShow = {
+  alias: string
+  name: string
+  description?: string
+  location?: string
+  genres: string[]
+  artwork?: string
+  /** nts.live show page */
+  url?: string
+}
+
+export type Api = {
+  window: {
+    getMode: () => Promise<WindowMode>
+    setMode: (mode: WindowMode) => Promise<void>
+    isFullScreen: () => Promise<boolean>
+    toggleFullScreen: () => Promise<void>
+    onModeChange: (cb: (mode: WindowMode) => void) => () => void
+    onFullScreenChange: (cb: (fullScreen: boolean) => void) => () => void
+  }
+  player: {
+    /** Tell the main process what's playing (tray menu + tooltip). */
+    reportState: (state: PlayerState) => void
+    /** Commands from the tray menu. */
+    onCommand: (cb: (cmd: PlayerCommand) => void) => () => void
+  }
+  /** NTS account. Tokens never leave the main process. */
+  auth: {
+    getSession: () => Promise<Result<SessionUser | null>>
+    signIn: (email: string, password: string) => Promise<Result<SessionUser>>
+    signOut: () => Promise<Result<void>>
+  }
+  shows: {
+    getFavourites: () => Promise<Result<FavouriteShow[]>>
+  }
+}
+
 declare global {
   interface Window {
     electron: ElectronAPI
-    api: unknown
+    api: Api
   }
 }

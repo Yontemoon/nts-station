@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useAuth } from '@renderer/stores/auth'
 import type { FavouriteShow } from '../../../../preload/index.d'
 
@@ -81,15 +81,15 @@ function formatBroadcastDate(iso: string): string {
   return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// Links use target="_blank" so setWindowOpenHandler hands them to the default
-// browser; episodes can't play in-app until SoundCloud/Mixcloud are supported.
+// Episode links use target="_blank" so setWindowOpenHandler hands them to the
+// default browser; episodes can't play in-app until SoundCloud/Mixcloud are supported.
 function ShowCard({ show }: { show: FavouriteShow }) {
   const episode = show.latestEpisode
   const source = episode?.audioSources[0]?.source
 
   return (
     <div className="card bg-base-200 shadow">
-      <a href={show.url} target="_blank" rel="noreferrer" className="group">
+      <Link to="/shows/$showAlias" params={{ showAlias: show.alias }} className="group">
         <figure className="aspect-square bg-base-300">
           {show.artwork && (
             <img
@@ -109,7 +109,7 @@ function ShowCard({ show }: { show: FavouriteShow }) {
             </p>
           )}
         </div>
-      </a>
+      </Link>
 
       <div className="mt-auto p-3">
         {episode ? (

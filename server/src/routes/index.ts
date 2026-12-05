@@ -1,5 +1,5 @@
-import { download } from './download.js'
-import { shows } from './shows.js'
-import { auth } from './auth.js'
+import { downloadsRoute } from './downloads.js'
+import { library } from './library.js'
+import { subscriptionsRoute } from './subscriptions.js'
 
-export { download, shows, auth }
+export { downloadsRoute, library, subscriptionsRoute }

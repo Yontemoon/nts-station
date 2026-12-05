@@ -2,21 +2,36 @@ import 'dotenv/config'
 
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
-import { download, shows, auth } from './routes/index.js'
 import { logger } from 'hono/logger'
+import { downloadsRoute, library, subscriptionsRoute } from './routes/index.js'
+import { requireApiKey } from './middleware/require-api-key.js'
+import { subscriptions } from './class/subscriptions.js'
+
+if (!process.env.API_KEY) {
+  console.warn('API_KEY is not set: /downloads, /library and /subscriptions will refuse requests.')
+}
 
 const app = new Hono()
 
 app.use(logger())
 
-app.route('/download', download)
-app.route('/shows', shows)
-app.route('/auth', auth)
+app.get('/health', (c) => c.json({ ok: true }))
+
+app.use('/downloads/*', requireApiKey)
+app.use('/library/*', requireApiKey)
+app.use('/subscriptions/*', requireApiKey)
+
+app.route('/downloads', downloadsRoute)
+app.route('/library', library)
+app.route('/subscriptions', subscriptionsRoute)
+
+subscriptions.start()
 
 serve(
   {
     fetch: app.fetch,
-    port: 3000,
+    // Railway injects PORT; 3000 is the local default.
+    port: Number(process.env.PORT) || 3000,
   },
   (info) => {
     console.log(`Server is running on http://localhost:${info.port}`)

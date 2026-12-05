@@ -46,7 +46,7 @@ describe('fetchShow', () => {
   it('reports a missing show clearly', async () => {
     mockFetch({}, { ok: false, status: 404 })
 
-    await expect(fetchShow('nope')).rejects.toThrow('Show not found')
+    await expect(fetchShow('nope')).rejects.toThrow('Not found on NTS')
   })
 })
 

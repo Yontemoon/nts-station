@@ -37,6 +37,9 @@ const RootLayout = () => {
         <Link to="/favourites" className="[&.active]:font-bold">
           Favourites
         </Link>
+        <Link to="/library" className="[&.active]:font-bold">
+          Library
+        </Link>
         <Link to="/about" className="[&.active]:font-bold">
           About
         </Link>

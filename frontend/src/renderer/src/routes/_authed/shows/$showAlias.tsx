@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
   fetchEpisodes,
@@ -6,6 +6,9 @@ import {
   type EpisodePage,
   type ShowEpisode
 } from '@renderer/lib/nts-shows'
+import type { EpisodeTrack } from '@renderer/stores/player'
+import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
+import { EpisodeAction } from '@renderer/components/episode-action'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias')({
   loader: async ({ params, abortController }) => {
@@ -27,6 +30,10 @@ const SOURCE_LABELS: Record<string, string> = {
 
 function ShowPage() {
   const { show, firstPage } = Route.useLoaderData()
+
+  useEffect(() => {
+    void ensureLibraryLoaded()
+  }, [])
 
   return (
     <div className="p-6">
@@ -55,24 +62,63 @@ function ShowPage() {
               ))}
             </div>
           )}
-          <a
-            href={show.url}
-            target="_blank"
-            rel="noreferrer"
-            className="link link-hover text-xs opacity-60"
-          >
-            Open on nts.live
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <AutoDownloadToggle showAlias={show.alias} />
+            <a
+              href={show.url}
+              target="_blank"
+              rel="noreferrer"
+              className="link link-hover text-xs opacity-60"
+            >
+              Open on nts.live
+            </a>
+          </div>
         </div>
       </header>
 
       {/* Keyed so navigating between shows drops the previous show's extra pages. */}
-      <EpisodeList key={show.alias} showAlias={show.alias} firstPage={firstPage} />
+      <EpisodeList
+        key={show.alias}
+        showAlias={show.alias}
+        showName={show.name}
+        firstPage={firstPage}
+      />
     </div>
   )
 }
 
-function EpisodeList({ showAlias, firstPage }: { showAlias: string; firstPage: EpisodePage }) {
+function AutoDownloadToggle({ showAlias }: { showAlias: string }) {
+  const subscribed = useLibrary((s) => s.subscriptions.has(showAlias))
+  const loaded = useLibrary((s) => s.loaded)
+  const setSubscribed = useLibrary((s) => s.setSubscribed)
+  const [saving, setSaving] = useState(false)
+
+  const onChange = async (next: boolean): Promise<void> => {
+    setSaving(true)
+    await setSubscribed(showAlias, next)
+    setSaving(false)
+  }
+
+  return (
+    <label
+      className="flex cursor-pointer items-center gap-2 text-sm"
+      title="The server checks every 30 minutes and saves each new episode to your library"
+    >
+      <input
+        type="checkbox"
+        className="toggle toggle-primary toggle-sm"
+        checked={subscribed}
+        disabled={!loaded || saving}
+        onChange={(e) => void onChange(e.target.checked)}
+      />
+      Auto-download new episodes
+    </label>
+  )
+}
+
+type EpisodeListProps = { showAlias: string; showName: string; firstPage: EpisodePage }
+
+function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
   const [episodes, setEpisodes] = useState(firstPage.episodes)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -101,7 +147,12 @@ function EpisodeList({ showAlias, firstPage }: { showAlias: string; firstPage: E
 
       <ul className="list rounded-box bg-base-200">
         {episodes.map((episode) => (
-          <EpisodeRow key={episode.alias} episode={episode} />
+          <EpisodeRow
+            key={episode.alias}
+            episode={episode}
+            showAlias={showAlias}
+            showName={showName}
+          />
         ))}
       </ul>
 
@@ -119,39 +170,50 @@ function EpisodeList({ showAlias, firstPage }: { showAlias: string; firstPage: E
   )
 }
 
-// Opens in the default browser via setWindowOpenHandler until SoundCloud/Mixcloud
-// playback is supported in-app.
-function EpisodeRow({ episode }: { episode: ShowEpisode }) {
+type EpisodeRowProps = { episode: ShowEpisode; showAlias: string; showName: string }
+
+function EpisodeRow({ episode, showAlias, showName }: EpisodeRowProps) {
   const source = episode.audioSources[0]?.source
+  const date = formatBroadcastDate(episode.broadcast)
+  const track: EpisodeTrack = {
+    showAlias,
+    episodeAlias: episode.alias,
+    title: episode.title,
+    subtitle: episode.title === showName ? date : `${showName} · ${date}`,
+    artwork: episode.artwork
+  }
 
   return (
-    <li>
-      <a
-        href={episode.url}
-        target="_blank"
-        rel="noreferrer"
-        className="list-row items-center hover:bg-base-300"
-        title={episode.description}
-      >
-        <div className="size-12 overflow-hidden rounded bg-base-300">
-          {episode.artwork && (
-            <img src={episode.artwork} alt="" loading="lazy" className="size-full object-cover" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="truncate font-medium">{episode.title}</p>
-          <p className="truncate text-xs opacity-60">
-            {formatBroadcastDate(episode.broadcast)}
-            {episode.location && ` · ${episode.location}`}
-            {episode.genres.length > 0 && ` · ${episode.genres.slice(0, 3).join(', ')}`}
-          </p>
-        </div>
-        {source ? (
-          <span className="badge badge-ghost badge-xs">{SOURCE_LABELS[source] ?? source}</span>
-        ) : (
-          <span />
+    <li className="list-row items-center" title={episode.description}>
+      <div className="size-12 overflow-hidden rounded bg-base-300">
+        {episode.artwork && (
+          <img src={episode.artwork} alt="" loading="lazy" className="size-full object-cover" />
         )}
-      </a>
+      </div>
+      <div className="min-w-0">
+        <p className="truncate font-medium">{episode.title}</p>
+        <p className="truncate text-xs opacity-60">
+          {date}
+          {episode.location && ` · ${episode.location}`}
+          {episode.genres.length > 0 && ` · ${episode.genres.slice(0, 3).join(', ')}`}
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        {source && (
+          <span className="badge badge-ghost badge-xs">{SOURCE_LABELS[source] ?? source}</span>
+        )}
+        <EpisodeAction track={track} downloadable={!!source} />
+        {/* target="_blank" hands the link to the default browser via setWindowOpenHandler. */}
+        <a
+          href={episode.url}
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-ghost btn-xs"
+          title="Open on nts.live"
+        >
+          ↗
+        </a>
+      </div>
     </li>
   )
 }

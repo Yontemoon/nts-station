@@ -12,7 +12,6 @@ export const Route = createFileRoute('/signin')({
         ? search.redirect
         : undefined
   }),
-  // Already signed in? Skip the form.
   beforeLoad: async ({ search }) => {
     await ensureSessionLoaded()
     if (isSignedIn()) throw redirect({ to: search.redirect ?? '/' })

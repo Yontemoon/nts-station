@@ -22,7 +22,6 @@ const useWindow = create<TWindowStore>((_set, get) => ({
   toggleFullScreen: () => void window.api.window.toggleFullScreen()
 }))
 
-/** Mirror the main-process window state into the store. Returns cleanup. */
 function startWindowSync(): () => void {
   void window.api.window.getMode().then((mode) => useWindow.setState({ mode }))
   void window.api.window.isFullScreen().then((isFullScreen) => useWindow.setState({ isFullScreen }))

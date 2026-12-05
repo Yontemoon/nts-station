@@ -34,10 +34,8 @@ const useAuth = create<TAuthStore>((set) => ({
 
 let restoring: Promise<void> | null = null
 
-/**
- * Load the remembered session from the main process. Runs once; later calls
- * share the same promise. Route guards await this before deciding to redirect.
- */
+// Memoised so every route guard awaits the same IPC call; without it a guard
+// could redirect to /signin before the saved session has loaded.
 function ensureSessionLoaded(): Promise<void> {
   restoring ??= window.api.auth.getSession().then((res) => {
     const user = res.ok ? res.data : null

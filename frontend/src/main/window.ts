@@ -2,7 +2,7 @@ import { BrowserWindow, ipcMain, screen, type Rectangle } from 'electron'
 
 export type WindowMode = 'full' | 'mini'
 
-// Content size of the mini player. Keep in sync with mini-player.tsx.
+// Keep in sync with the layout in mini-player.tsx.
 const MINI_SIZE = { width: 380, height: 96 }
 const FULL_MIN_SIZE = { width: 640, height: 520 }
 const SCREEN_MARGIN = 16
@@ -47,7 +47,6 @@ export async function setWindowMode(win: BrowserWindow, next: WindowMode): Promi
     win.setResizable(false)
     win.setAlwaysOnTop(true, 'floating')
 
-    // Park it in the bottom-right of whichever display it was on.
     const { workArea } = screen.getDisplayMatching(fullBounds)
     const [w, h] = win.getSize()
     win.setPosition(
@@ -78,7 +77,6 @@ export async function toggleFullScreen(win: BrowserWindow): Promise<void> {
   win.setFullScreen(!win.isFullScreen())
 }
 
-/** Show + focus, restoring from hidden/minimized. */
 export function revealWindow(win: BrowserWindow): void {
   if (win.isMinimized()) win.restore()
   win.show()

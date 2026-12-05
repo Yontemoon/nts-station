@@ -1,7 +1,6 @@
 import { app, ipcMain, Menu, nativeImage, Tray, type BrowserWindow } from 'electron'
 import { getWindowMode, onWindowModeChange, revealWindow, setWindowMode } from './window'
 
-/** What the renderer reports about playback, for the tray menu + tooltip. */
 type PlayerState = {
   channel: '1' | '2' | null
   playing: boolean

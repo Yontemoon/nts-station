@@ -144,7 +144,7 @@ async function refresh(): Promise<string> {
   return data.id_token
 }
 
-/** A valid ID token, refreshing if needed. Concurrent callers share one refresh. */
+// Concurrent callers share one refresh so a burst of requests doesn't each hit Firebase.
 export async function getIdToken(): Promise<string> {
   await load()
   if (!session) throw new AuthError('Not signed in.')

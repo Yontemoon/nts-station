@@ -2,14 +2,12 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import type { Api, PlayerCommand, PlayerState, WindowMode } from './index.d'
 
-/** Subscribe to a main → renderer channel; returns an unsubscribe fn. */
 function on<T>(channel: string, cb: (value: T) => void): () => void {
   const listener = (_e: IpcRendererEvent, value: T): void => cb(value)
   ipcRenderer.on(channel, listener)
   return () => ipcRenderer.removeListener(channel, listener)
 }
 
-// Custom APIs for renderer
 const api: Api = {
   window: {
     getMode: () => ipcRenderer.invoke('window:get-mode'),
@@ -33,9 +31,6 @@ const api: Api = {
   }
 }
 
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)

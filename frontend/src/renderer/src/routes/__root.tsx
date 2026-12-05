@@ -23,7 +23,6 @@ const RootLayout = () => {
     if (authStatus === 'signed-out' && mode === 'mini') useWindow.getState().setMode('full')
   }, [authStatus, mode])
 
-  // Signed out (or still restoring): no nav or player, just the sign-in screen.
   if (!signedIn) return <Outlet />
 
   // Audio lives outside React, so swapping layouts never interrupts playback.

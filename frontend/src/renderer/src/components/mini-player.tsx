@@ -4,7 +4,8 @@ import { useWindow } from '@renderer/stores/window'
 import type { ChannelId } from '@renderer/lib/nts'
 import { ExpandIcon, PlayIcon, StopIcon } from './icons'
 
-/** Compact always-on-top layout. Sized to 380×96 by the main process. */
+// The main process fixes the window at 380×96 (MINI_SIZE in main/window.ts),
+// so this layout can't grow.
 export function MiniPlayer() {
   const { channel, status, play, toggle } = usePlayer()
   const now = useLive((s) => (channel ? s.channels[channel]?.now : undefined))

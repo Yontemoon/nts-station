@@ -16,7 +16,6 @@ export function StopIcon({ className = 'size-5' }: IconProps) {
   )
 }
 
-/** Shrink into the mini player. */
 export function MiniIcon({ className = 'size-5' }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className}>
@@ -26,7 +25,6 @@ export function MiniIcon({ className = 'size-5' }: IconProps) {
   )
 }
 
-/** Back to the full window from mini. */
 export function ExpandIcon({ className = 'size-5' }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className}>

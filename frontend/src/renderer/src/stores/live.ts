@@ -26,10 +26,8 @@ const useLive = create<TLiveStore>((set) => ({
   }
 }))
 
-/**
- * Starts polling the live schedule. Also refreshes right after the current
- * show ends so the title flips over on time. Returns a cleanup function.
- */
+// Besides the regular poll, refresh just after the current show ends so the
+// title flips over on time instead of up to a minute late.
 function startLivePolling(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
   let stopped = false

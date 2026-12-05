@@ -4,7 +4,7 @@ import { STREAM_URLS, type ChannelId } from '@renderer/lib/nts'
 import { isSignedIn, useAuth } from '@renderer/stores/auth'
 
 // One audio element for the whole app. It lives outside React, so route
-// changes, re-renders, and (later) mini mode never interrupt playback.
+// changes, re-renders, and mini mode never interrupt playback.
 const audio = new Audio()
 audio.preload = 'none'
 
@@ -76,7 +76,6 @@ const usePlayer = create<TPlayerStore>()(
   )
 )
 
-// Keep the <audio> element in sync with the store.
 function applyVolume(): void {
   const { volume, muted } = usePlayer.getState()
   audio.volume = volume
@@ -100,7 +99,6 @@ audio.addEventListener('pause', () => {
   if (usePlayer.getState().status === 'playing') usePlayer.getState().stop()
 })
 
-// Signing out (or the session expiring) stops the radio.
 useAuth.subscribe((state) => {
   if (state.status === 'signed-out' && usePlayer.getState().status !== 'idle') {
     usePlayer.getState().stop()

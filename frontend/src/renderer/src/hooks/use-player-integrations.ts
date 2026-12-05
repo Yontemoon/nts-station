@@ -3,11 +3,8 @@ import { usePlayer } from '@renderer/stores/player'
 import { useLive } from '@renderer/stores/live'
 import { useWindow } from '@renderer/stores/window'
 
-/**
- * Everything that connects the player to the outside world: media keys /
- * macOS Now Playing, the tray menu, and keyboard shortcuts. Mount once at the
- * root so it works in both full and mini mode.
- */
+// Mounted at the root rather than in the player bar so media keys, the tray
+// and shortcuts keep working in mini mode.
 export function usePlayerIntegrations(): void {
   useMediaSession()
   useTrayBridge()
@@ -80,12 +77,6 @@ function isTyping(target: EventTarget | null): boolean {
   )
 }
 
-/**
- * Space            play / stop
- * 1 / 2            switch channel
- * Cmd/Ctrl+Shift+M toggle mini player
- * Cmd/Ctrl+Shift+F toggle full screen (macOS also has Ctrl+Cmd+F natively)
- */
 function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {

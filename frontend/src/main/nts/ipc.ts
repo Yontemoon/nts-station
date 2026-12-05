@@ -7,7 +7,7 @@ import { getFavourites } from './favourites'
  * Errors thrown inside ipcMain.handle reach the renderer as
  * "Error invoking remote method ...", so return a Result instead.
  */
-async function wrap<T>(fn: () => Promise<T>): Promise<Result<T>> {
+export async function wrap<T>(fn: () => Promise<T>): Promise<Result<T>> {
   try {
     return { ok: true, data: await fn() }
   } catch (err) {

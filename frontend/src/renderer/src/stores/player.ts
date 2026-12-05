@@ -8,62 +8,193 @@ import { isSignedIn, useAuth } from '@renderer/stores/auth'
 const audio = new Audio()
 audio.preload = 'none'
 
-type PlayerStatus = 'idle' | 'loading' | 'playing' | 'error'
+// Bumped on every load so a slow URL lookup can't start an episode the user
+// has already moved on from.
+let loadToken = 0
+
+// Presigned S3 URLs expire, so a very long pause can leave the player holding a
+// dead URL. One silent refetch covers that without retry loops.
+let retriedCurrentEpisode = false
+
+export type EpisodeTrack = {
+  showAlias: string
+  episodeAlias: string
+  title: string
+  subtitle?: string
+  artwork?: string
+}
+
+export type PlayerSource =
+  { kind: 'live'; channel: ChannelId } | { kind: 'episode'; track: EpisodeTrack }
+
+type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error'
 
 type TPlayerStore = {
-  channel: ChannelId | null
+  source: PlayerSource | null
+  /** Remembered so Play from the tray or media keys has something to start. */
+  lastChannel: ChannelId
   status: PlayerStatus
+  error: string | null
+  currentTime: number
+  duration: number | null
   volume: number // 0..1
   muted: boolean
   play: (channel: ChannelId) => Promise<void>
+  playEpisode: (track: EpisodeTrack, startAt?: number) => Promise<void>
+  pause: () => void
+  resume: () => Promise<void>
   stop: () => void
   toggle: () => Promise<void>
+  seek: (seconds: number) => void
   setVolume: (volume: number) => void
   toggleMute: () => void
+}
+
+export function isSameTrack(
+  a: EpisodeTrack,
+  b: { showAlias: string; episodeAlias: string }
+): boolean {
+  return a.showAlias === b.showAlias && a.episodeAlias === b.episodeAlias
+}
+
+function detach(): void {
+  audio.pause()
+  audio.removeAttribute('src')
+  audio.load()
+}
+
+function attach(url: string): void {
+  detach()
+  audio.src = url
+}
+
+async function startPlayback(token: number): Promise<void> {
+  try {
+    await audio.play()
+  } catch (err) {
+    // AbortError happens when the user switches source mid-load.
+    if (token !== loadToken) return
+    if (err instanceof DOMException && err.name === 'AbortError') return
+    console.error('Playback failed', err)
+    usePlayer.setState({ status: 'error', error: 'Playback failed.' })
+  }
+}
+
+async function handleEpisodeFailure(reason: string): Promise<void> {
+  const { source, currentTime, playEpisode } = usePlayer.getState()
+  if (source?.kind !== 'episode') return
+  if (!retriedCurrentEpisode) {
+    retriedCurrentEpisode = true
+    await playEpisode(source.track, currentTime)
+    return
+  }
+  console.error('Episode playback failed', reason)
+  detach()
+  usePlayer.setState({ status: 'error', error: 'This episode stopped playing.' })
 }
 
 const usePlayer = create<TPlayerStore>()(
   persist(
     (set, get) => ({
-      channel: null,
+      source: null,
+      lastChannel: '1',
       status: 'idle',
+      error: null,
+      currentTime: 0,
+      duration: null,
       volume: 0.8,
       muted: false,
 
       play: async (channel) => {
         // Listening requires an NTS login. Covers the UI, tray, media keys and shortcuts.
         if (!isSignedIn()) return
-        set({ channel, status: 'loading' })
+        const token = ++loadToken
+        set({
+          source: { kind: 'live', channel },
+          lastChannel: channel,
+          status: 'loading',
+          error: null,
+          currentTime: 0,
+          duration: null
+        })
         // Always set a fresh src: with live radio, "resume" should jump to
         // the live edge instead of replaying a stale buffer.
-        audio.src = STREAM_URLS[channel]
-        try {
-          await audio.play()
-        } catch (err) {
-          // AbortError happens when the user switches channels mid-load.
-          if (err instanceof DOMException && err.name === 'AbortError') return
-          console.error('Playback failed', err)
-          set({ status: 'error' })
+        attach(STREAM_URLS[channel])
+        await startPlayback(token)
+      },
+
+      playEpisode: async (track, startAt = 0) => {
+        if (!isSignedIn()) return
+        const token = ++loadToken
+        const current = get().source
+        const sameTrack = current?.kind === 'episode' && isSameTrack(current.track, track)
+        if (!sameTrack) retriedCurrentEpisode = false
+        detach()
+        set({
+          source: { kind: 'episode', track },
+          status: 'loading',
+          error: null,
+          currentTime: startAt,
+          duration: sameTrack ? get().duration : null
+        })
+
+        const res = await window.api.library.getUrl(track.showAlias, track.episodeAlias)
+        if (token !== loadToken) return
+        if (!res.ok) {
+          set({ status: 'error', error: res.error })
+          return
         }
+
+        attach(res.data.url)
+        if (startAt > 0) {
+          audio.addEventListener('loadedmetadata', () => (audio.currentTime = startAt), {
+            once: true
+          })
+        }
+        await startPlayback(token)
+      },
+
+      pause: () => {
+        if (get().source?.kind !== 'episode') return get().stop()
+        audio.pause()
+        set({ status: 'paused' })
+      },
+
+      resume: async () => {
+        const { source, status, play, playEpisode, lastChannel, currentTime } = get()
+        if (!source) return play(lastChannel)
+        if (source.kind === 'live') return play(source.channel)
+        if (status === 'paused' && audio.getAttribute('src')) {
+          set({ status: 'loading' })
+          return startPlayback(loadToken)
+        }
+        return playEpisode(source.track, currentTime)
       },
 
       stop: () => {
-        audio.pause()
+        ++loadToken
         // Drop the connection so we don't keep downloading in the background.
-        audio.removeAttribute('src')
-        audio.load()
+        detach()
         set({ status: 'idle' })
       },
 
       toggle: async () => {
-        const { status, channel, play, stop } = get()
-        if (status === 'playing' || status === 'loading') stop()
-        else await play(channel ?? '1')
+        const { status, pause, resume } = get()
+        if (status === 'playing' || status === 'loading') pause()
+        else await resume()
+      },
+
+      seek: (seconds) => {
+        if (get().source?.kind !== 'episode') return
+        const max = get().duration ?? Infinity
+        const t = Math.min(Math.max(0, seconds), max)
+        audio.currentTime = t
+        set({ currentTime: t })
       },
 
       setVolume: (volume) => {
         const v = Math.min(1, Math.max(0, volume))
-        set({ volume: v, muted: v === 0 ? true : false })
+        set({ volume: v, muted: v === 0 })
       },
 
       toggleMute: () => set((s) => ({ muted: !s.muted }))
@@ -71,7 +202,7 @@ const usePlayer = create<TPlayerStore>()(
     {
       name: 'nts-player',
       // Only remember preferences, not playback state.
-      partialize: (s) => ({ channel: s.channel, volume: s.volume, muted: s.muted })
+      partialize: (s) => ({ lastChannel: s.lastChannel, volume: s.volume, muted: s.muted })
     }
   )
 )
@@ -88,15 +219,29 @@ audio.addEventListener('playing', () => usePlayer.setState({ status: 'playing' }
 audio.addEventListener('waiting', () => {
   if (usePlayer.getState().status === 'playing') usePlayer.setState({ status: 'loading' })
 })
+audio.addEventListener('timeupdate', () => {
+  if (usePlayer.getState().source?.kind === 'episode') {
+    usePlayer.setState({ currentTime: audio.currentTime })
+  }
+})
+audio.addEventListener('durationchange', () => {
+  if (usePlayer.getState().source?.kind === 'episode' && Number.isFinite(audio.duration)) {
+    usePlayer.setState({ duration: audio.duration })
+  }
+})
+audio.addEventListener('ended', () => {
+  usePlayer.setState({ status: 'idle', currentTime: 0 })
+})
 audio.addEventListener('error', () => {
-  // Ignore the error fired by stop() clearing the src.
+  // Ignore the error fired by detach() clearing the src.
   if (!audio.getAttribute('src')) return
-  usePlayer.setState({ status: 'error' })
+  if (usePlayer.getState().source?.kind === 'episode') void handleEpisodeFailure('media error')
+  else usePlayer.setState({ status: 'error', error: 'Stream error.' })
 })
 // Paused from outside our UI (e.g. headphones unplugged). Only react while
-// actually playing, so a channel switch mid-load isn't treated as a stop.
+// actually playing, so a source switch mid-load isn't treated as a stop.
 audio.addEventListener('pause', () => {
-  if (usePlayer.getState().status === 'playing') usePlayer.getState().stop()
+  if (usePlayer.getState().status === 'playing') usePlayer.getState().pause()
 })
 
 useAuth.subscribe((state) => {

@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { FULL_MIN_SIZE, registerWindowIpc, revealWindow } from './window'
 import { createTray } from './tray'
 import { registerNtsIpc } from './nts/ipc'
+import { registerLibraryIpc } from './library/ipc'
 
 let mainWindow: BrowserWindow | null = null
 // Set when the user really quits (Cmd+Q, tray "Quit", updater), so the
@@ -81,6 +82,7 @@ if (!app.requestSingleInstanceLock()) {
 
     registerWindowIpc(() => mainWindow)
     registerNtsIpc()
+    registerLibraryIpc()
     createWindow()
     createTray(icon, () => mainWindow)
 

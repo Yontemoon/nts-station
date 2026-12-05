@@ -28,6 +28,19 @@ const api: Api = {
   },
   shows: {
     getFavourites: () => ipcRenderer.invoke('shows:get-favourites')
+  },
+  library: {
+    list: () => ipcRenderer.invoke('library:list'),
+    getUrl: (show, episode) => ipcRenderer.invoke('library:get-url', show, episode),
+    remove: (show, episode) => ipcRenderer.invoke('library:delete', show, episode)
+  },
+  downloads: {
+    list: () => ipcRenderer.invoke('downloads:list'),
+    start: (show, episode) => ipcRenderer.invoke('downloads:start', show, episode)
+  },
+  subscriptions: {
+    list: () => ipcRenderer.invoke('subscriptions:list'),
+    set: (show, subscribed) => ipcRenderer.invoke('subscriptions:set', show, subscribed)
   }
 }
 

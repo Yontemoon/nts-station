@@ -72,7 +72,7 @@ function clean(value: string | null | undefined): string | undefined {
 
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal })
-  if (res.status === 404) throw new Error('Show not found')
+  if (res.status === 404) throw new Error('Not found on NTS')
   if (!res.ok) throw new Error(`NTS shows API returned ${res.status}`)
   return (await res.json()) as T
 }
@@ -119,4 +119,13 @@ export async function fetchEpisodes(
     episodes: data.results.map(toEpisode),
     total: data.metadata.resultset.count
   }
+}
+
+export async function fetchEpisode(
+  showAlias: string,
+  episodeAlias: string,
+  signal?: AbortSignal
+): Promise<ShowEpisode> {
+  const url = `${SHOWS_URL}/${encodeURIComponent(showAlias)}/episodes/${encodeURIComponent(episodeAlias)}`
+  return toEpisode(await getJson<ApiEpisode>(url, signal))
 }

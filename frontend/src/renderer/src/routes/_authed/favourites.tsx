@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useAuth } from '@renderer/stores/auth'
+import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
+import { EpisodeAction } from '@renderer/components/episode-action'
 import type { FavouriteShow } from '../../../../preload/index.d'
 
 export const Route = createFileRoute('/_authed/favourites')({
@@ -28,6 +30,7 @@ function Favourites() {
 
   useEffect(() => {
     void load()
+    void ensureLibraryLoaded()
   }, [load])
 
   return (
@@ -81,11 +84,12 @@ function formatBroadcastDate(iso: string): string {
   return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// Episode links use target="_blank" so setWindowOpenHandler hands them to the
-// default browser; episodes can't play in-app until SoundCloud/Mixcloud are supported.
 function ShowCard({ show }: { show: FavouriteShow }) {
   const episode = show.latestEpisode
   const source = episode?.audioSources[0]?.source
+  const subscribed = useLibrary((s) => s.subscriptions.has(show.alias))
+  const libraryLoaded = useLibrary((s) => s.loaded)
+  const setSubscribed = useLibrary((s) => s.setSubscribed)
 
   return (
     <div className="card bg-base-200 shadow">
@@ -111,28 +115,43 @@ function ShowCard({ show }: { show: FavouriteShow }) {
         </div>
       </Link>
 
-      <div className="mt-auto p-3">
+      <div className="mt-auto flex flex-col gap-2 p-3">
         {episode ? (
-          <a
-            href={episode.url}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between gap-2 rounded bg-base-300 px-2 py-1.5 text-xs hover:bg-base-100"
-            title={episode.title}
-          >
-            <span className="truncate">
+          <div className="flex items-center justify-between gap-2 rounded bg-base-300 py-1 pr-1 pl-2 text-xs">
+            <span className="truncate" title={episode.title}>
               <span className="opacity-60">Latest · </span>
               {formatBroadcastDate(episode.broadcastDate)}
+              {source && (
+                <span className="badge badge-ghost badge-xs ml-1">
+                  {SOURCE_LABELS[source] ?? source}
+                </span>
+              )}
             </span>
-            {source && (
-              <span className="badge badge-ghost badge-xs shrink-0">
-                {SOURCE_LABELS[source] ?? source}
-              </span>
-            )}
-          </a>
+            <EpisodeAction
+              size="xs"
+              downloadable={!!source}
+              track={{
+                showAlias: show.alias,
+                episodeAlias: episode.alias,
+                title: episode.title,
+                subtitle: `${show.name} · ${formatBroadcastDate(episode.broadcastDate)}`,
+                artwork: episode.artwork ?? show.artwork
+              }}
+            />
+          </div>
         ) : (
           <p className="text-xs opacity-40">No episodes yet</p>
         )}
+        <label className="flex cursor-pointer items-center gap-2 text-xs opacity-80">
+          <input
+            type="checkbox"
+            className="toggle toggle-primary toggle-xs"
+            checked={subscribed}
+            disabled={!libraryLoaded}
+            onChange={(e) => void setSubscribed(show.alias, e.target.checked)}
+          />
+          Auto-download
+        </label>
       </div>
     </div>
   )

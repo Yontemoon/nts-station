@@ -5,6 +5,7 @@ export type WindowMode = 'full' | 'mini'
 export type PlayerState = {
   channel: '1' | '2' | null
   playing: boolean
+  /** Already formatted for the tray, e.g. "NTS 1 · Show" or an episode title. */
   title: string | null
 }
 
@@ -49,6 +50,36 @@ export type FavouriteShow = {
   latestEpisode?: FavouriteEpisode
 }
 
+export type LibraryItem = {
+  showAlias: string
+  episodeAlias: string
+  key: string
+  size: number
+  savedAt: string
+}
+
+export type DownloadStatus =
+  'queued' | 'downloading' | 'processing' | 'uploading' | 'ready' | 'failed'
+
+export type DownloadJob = {
+  id: string
+  showAlias: string
+  episodeAlias: string
+  title: string | null
+  status: DownloadStatus
+  /** 0..1 within the current status. */
+  progress: number
+  error: string | null
+  key: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type EpisodeStreamUrl = {
+  url: string
+  expiresAt: string
+}
+
 export type Api = {
   window: {
     getMode: () => Promise<WindowMode>
@@ -71,6 +102,21 @@ export type Api = {
   }
   shows: {
     getFavourites: () => Promise<Result<FavouriteShow[]>>
+  }
+  /** Episodes saved to S3 by the download server. */
+  library: {
+    list: () => Promise<Result<LibraryItem[]>>
+    getUrl: (showAlias: string, episodeAlias: string) => Promise<Result<EpisodeStreamUrl>>
+    remove: (showAlias: string, episodeAlias: string) => Promise<Result<void>>
+  }
+  downloads: {
+    list: () => Promise<Result<DownloadJob[]>>
+    start: (showAlias: string, episodeAlias: string) => Promise<Result<DownloadJob>>
+  }
+  /** Shows whose new episodes the server downloads automatically. */
+  subscriptions: {
+    list: () => Promise<Result<string[]>>
+    set: (showAlias: string, subscribed: boolean) => Promise<Result<string[]>>
   }
 }
 

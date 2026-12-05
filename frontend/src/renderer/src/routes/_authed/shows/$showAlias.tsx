@@ -6,6 +6,8 @@ import {
   type EpisodePage,
   type ShowEpisode
 } from '@renderer/lib/nts-shows'
+import { usePlayer, type EpisodeTrack } from '@renderer/stores/player'
+import { PauseIcon, PlayIcon } from '@renderer/components/icons'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias')({
   loader: async ({ params, abortController }) => {
@@ -67,12 +69,19 @@ function ShowPage() {
       </header>
 
       {/* Keyed so navigating between shows drops the previous show's extra pages. */}
-      <EpisodeList key={show.alias} showAlias={show.alias} firstPage={firstPage} />
+      <EpisodeList
+        key={show.alias}
+        showAlias={show.alias}
+        showName={show.name}
+        firstPage={firstPage}
+      />
     </div>
   )
 }
 
-function EpisodeList({ showAlias, firstPage }: { showAlias: string; firstPage: EpisodePage }) {
+type EpisodeListProps = { showAlias: string; showName: string; firstPage: EpisodePage }
+
+function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
   const [episodes, setEpisodes] = useState(firstPage.episodes)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -101,7 +110,7 @@ function EpisodeList({ showAlias, firstPage }: { showAlias: string; firstPage: E
 
       <ul className="list rounded-box bg-base-200">
         {episodes.map((episode) => (
-          <EpisodeRow key={episode.alias} episode={episode} />
+          <EpisodeRow key={episode.alias} episode={episode} showName={showName} />
         ))}
       </ul>
 
@@ -119,39 +128,87 @@ function EpisodeList({ showAlias, firstPage }: { showAlias: string; firstPage: E
   )
 }
 
-// Opens in the default browser via setWindowOpenHandler until SoundCloud/Mixcloud
-// playback is supported in-app.
-function EpisodeRow({ episode }: { episode: ShowEpisode }) {
+function toTrack(episode: ShowEpisode, showName: string): EpisodeTrack | null {
+  const audioUrl = episode.audioSources[0]?.url
+  if (!audioUrl) return null
+  const date = formatBroadcastDate(episode.broadcast)
+  return {
+    pageUrl: episode.url,
+    audioUrl,
+    title: episode.title,
+    subtitle: episode.title === showName ? date : `${showName} · ${date}`,
+    artwork: episode.artwork
+  }
+}
+
+function EpisodeRow({ episode, showName }: { episode: ShowEpisode; showName: string }) {
   const source = episode.audioSources[0]?.source
+  const track = toTrack(episode, showName)
+  const isCurrent = usePlayer(
+    (s) => s.source?.kind === 'episode' && s.source.track.pageUrl === episode.url
+  )
+  const status = usePlayer((s) => s.status)
+  const isActive = isCurrent && (status === 'playing' || status === 'loading')
+
+  const onPlay = (): void => {
+    if (!track) return
+    const player = usePlayer.getState()
+    if (isCurrent) void player.toggle()
+    else void player.playEpisode(track)
+  }
 
   return (
-    <li>
-      <a
-        href={episode.url}
-        target="_blank"
-        rel="noreferrer"
-        className="list-row items-center hover:bg-base-300"
-        title={episode.description}
+    <li
+      className={`list-row items-center hover:bg-base-300 ${isCurrent ? 'bg-base-300' : ''}`}
+      title={episode.description}
+    >
+      <button
+        className="group relative size-12 overflow-hidden rounded bg-base-300 disabled:cursor-not-allowed"
+        onClick={onPlay}
+        disabled={!track}
+        aria-label={isActive ? `Pause ${episode.title}` : `Play ${episode.title}`}
       >
-        <div className="size-12 overflow-hidden rounded bg-base-300">
-          {episode.artwork && (
-            <img src={episode.artwork} alt="" loading="lazy" className="size-full object-cover" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="truncate font-medium">{episode.title}</p>
-          <p className="truncate text-xs opacity-60">
-            {formatBroadcastDate(episode.broadcast)}
-            {episode.location && ` · ${episode.location}`}
-            {episode.genres.length > 0 && ` · ${episode.genres.slice(0, 3).join(', ')}`}
-          </p>
-        </div>
-        {source ? (
-          <span className="badge badge-ghost badge-xs">{SOURCE_LABELS[source] ?? source}</span>
-        ) : (
-          <span />
+        {episode.artwork && (
+          <img src={episode.artwork} alt="" loading="lazy" className="size-full object-cover" />
         )}
-      </a>
+        {track && (
+          <span
+            className={`absolute inset-0 flex items-center justify-center bg-black/50 text-white transition ${
+              isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+            }`}
+          >
+            {isCurrent && status === 'loading' ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : isActive ? (
+              <PauseIcon />
+            ) : (
+              <PlayIcon />
+            )}
+          </span>
+        )}
+      </button>
+      <div className="min-w-0">
+        <p className={`truncate font-medium ${isCurrent ? 'text-primary' : ''}`}>{episode.title}</p>
+        <p className="truncate text-xs opacity-60">
+          {formatBroadcastDate(episode.broadcast)}
+          {episode.location && ` · ${episode.location}`}
+          {episode.genres.length > 0 && ` · ${episode.genres.slice(0, 3).join(', ')}`}
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        {source && (
+          <span className="badge badge-ghost badge-xs">{SOURCE_LABELS[source] ?? source}</span>
+        )}
+        <a
+          href={episode.url}
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-ghost btn-xs"
+          title="Open on nts.live"
+        >
+          ↗
+        </a>
+      </div>
     </li>
   )
 }

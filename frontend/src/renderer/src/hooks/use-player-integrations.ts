@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { usePlayer } from '@renderer/stores/player'
-import { useLive } from '@renderer/stores/live'
 import { useWindow } from '@renderer/stores/window'
+import { useNowPlaying } from './use-now-playing'
+
+const SEEK_STEP_SECONDS = 15
 
 // Mounted at the root rather than in the player bar so media keys, the tray
 // and shortcuts keep working in mini mode.
@@ -11,49 +13,87 @@ export function usePlayerIntegrations(): void {
   useShortcuts()
 }
 
-function useCurrentShow() {
-  const channel = usePlayer((s) => s.channel)
-  const status = usePlayer((s) => s.status)
-  const now = useLive((s) => (channel ? s.channels[channel]?.now : undefined))
-  return { channel, status, now }
+function otherChannel(): '1' | '2' {
+  const { source, lastChannel } = usePlayer.getState()
+  const current = source?.kind === 'live' ? source.channel : lastChannel
+  return current === '1' ? '2' : '1'
 }
 
-function otherChannel(): '1' | '2' {
-  return usePlayer.getState().channel === '1' ? '2' : '1'
+function seekBy(delta: number): void {
+  const { seek, currentTime } = usePlayer.getState()
+  seek(currentTime + delta)
+}
+
+function isEpisode(): boolean {
+  return usePlayer.getState().source?.kind === 'episode'
 }
 
 function useMediaSession(): void {
-  const { channel, status, now } = useCurrentShow()
+  const now = useNowPlaying()
+  const status = usePlayer((s) => s.status)
+  const duration = usePlayer((s) => s.duration)
+  const isLive = now?.isLive
 
   useEffect(() => {
     if (!('mediaSession' in navigator)) return
-    const { play, stop } = usePlayer.getState()
-    const resume = (): void => void play(usePlayer.getState().channel ?? '1')
-    navigator.mediaSession.setActionHandler('play', resume)
-    navigator.mediaSession.setActionHandler('pause', stop)
-    navigator.mediaSession.setActionHandler('stop', stop)
-    navigator.mediaSession.setActionHandler('nexttrack', () => void play(otherChannel()))
-    navigator.mediaSession.setActionHandler('previoustrack', () => void play(otherChannel()))
+    const ms = navigator.mediaSession
+    const { resume, pause, stop, play, seek } = usePlayer.getState()
+    ms.setActionHandler('play', () => void resume())
+    ms.setActionHandler('pause', pause)
+    ms.setActionHandler('stop', stop)
+    // Next/previous have no meaning inside a single episode, so they always
+    // jump between the live channels.
+    ms.setActionHandler('nexttrack', () => void play(otherChannel()))
+    ms.setActionHandler('previoustrack', () => void play(otherChannel()))
+    ms.setActionHandler(
+      'seekforward',
+      (d) => isEpisode() && seekBy(d.seekOffset ?? SEEK_STEP_SECONDS)
+    )
+    ms.setActionHandler(
+      'seekbackward',
+      (d) => isEpisode() && seekBy(-(d.seekOffset ?? SEEK_STEP_SECONDS))
+    )
+    ms.setActionHandler('seekto', (d) => d.seekTime != null && seek(d.seekTime))
   }, [])
 
   useEffect(() => {
     if (!('mediaSession' in navigator)) return
-    navigator.mediaSession.playbackState = status === 'idle' ? 'paused' : 'playing'
-    navigator.mediaSession.metadata = channel
+    const ms = navigator.mediaSession
+    ms.playbackState = status === 'playing' || status === 'loading' ? 'playing' : 'paused'
+    ms.metadata = now
       ? new MediaMetadata({
-          title: now?.title ?? `NTS ${channel}`,
-          artist: `NTS ${channel}${now?.location ? ` · ${now.location}` : ''}`,
-          album: 'NTS Radio — Live',
-          artwork: now?.artwork ? [{ src: now.artwork, sizes: '600x600' }] : []
+          title: now.title,
+          artist: now.isLive ? `NTS ${now.channel}` : (now.subtitle ?? 'NTS'),
+          album: now.isLive ? 'NTS Radio — Live' : 'NTS Radio — Episodes',
+          artwork: now.artwork ? [{ src: now.artwork, sizes: '600x600' }] : []
         })
       : null
-  }, [channel, status, now])
+  }, [now?.title, now?.subtitle, now?.artwork, now?.isLive, now?.channel, status])
+
+  // Position is pushed on status/duration changes rather than every timeupdate;
+  // the OS extrapolates from playbackRate in between.
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return
+    const ms = navigator.mediaSession
+    if (isLive !== false || !duration) {
+      ms.setPositionState()
+      return
+    }
+    const { currentTime } = usePlayer.getState()
+    ms.setPositionState({
+      duration,
+      position: Math.min(currentTime, duration),
+      playbackRate: status === 'playing' ? 1 : 0
+    })
+  }, [isLive, duration, status])
 }
 
 function useTrayBridge(): void {
-  const { channel, status, now } = useCurrentShow()
+  const now = useNowPlaying()
+  const status = usePlayer((s) => s.status)
   const playing = status === 'playing' || status === 'loading'
-  const title = now?.title ?? null
+  const channel = now?.channel ?? null
+  const title = now ? (now.isLive ? `NTS ${now.channel} · ${now.title}` : now.title) : null
 
   useEffect(() => {
     window.api.player.reportState({ channel, playing, title })
@@ -98,6 +138,9 @@ function useShortcuts(): void {
         void usePlayer.getState().toggle()
       } else if (e.key === '1' || e.key === '2') {
         void usePlayer.getState().play(e.key)
+      } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && isEpisode()) {
+        e.preventDefault()
+        seekBy(e.key === 'ArrowRight' ? SEEK_STEP_SECONDS : -SEEK_STEP_SECONDS)
       }
     }
     window.addEventListener('keydown', onKey)

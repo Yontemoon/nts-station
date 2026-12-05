@@ -5,6 +5,7 @@ export type WindowMode = 'full' | 'mini'
 export type PlayerState = {
   channel: '1' | '2' | null
   playing: boolean
+  /** Already formatted for the tray, e.g. "NTS 1 · Show" or an episode title. */
   title: string | null
 }
 
@@ -49,6 +50,14 @@ export type FavouriteShow = {
   latestEpisode?: FavouriteEpisode
 }
 
+export type ResolvedStream = {
+  url: string
+  /** HLS needs hls.js in the renderer; progressive URLs go straight into <audio>. */
+  kind: 'hls' | 'progressive'
+  /** Seconds, when the host reports it. */
+  duration: number | null
+}
+
 export type Api = {
   window: {
     getMode: () => Promise<WindowMode>
@@ -71,6 +80,10 @@ export type Api = {
   }
   shows: {
     getFavourites: () => Promise<Result<FavouriteShow[]>>
+  }
+  episodes: {
+    /** Pass fresh after a playback failure, since a cached signed URL may have expired. */
+    resolveStream: (audioUrl: string, opts?: { fresh?: boolean }) => Promise<Result<ResolvedStream>>
   }
 }
 

@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import type { Result } from '../../preload/index.d'
 import { AuthError, getSessionUser, signIn, signOut } from './auth'
 import { getFavourites } from './favourites'
+import { resolveEpisodeStream } from './episode-stream'
 
 /**
  * Errors thrown inside ipcMain.handle reach the renderer as
@@ -29,4 +30,10 @@ export function registerNtsIpc(): void {
     })
   )
   ipcMain.handle('shows:get-favourites', () => wrap(getFavourites))
+  ipcMain.handle('episodes:resolve-stream', (_e, audioUrl: unknown, fresh: unknown) =>
+    wrap(() => {
+      if (typeof audioUrl !== 'string') throw new Error('Not a valid episode link.')
+      return resolveEpisodeStream(audioUrl, { fresh: fresh === true })
+    })
+  )
 }

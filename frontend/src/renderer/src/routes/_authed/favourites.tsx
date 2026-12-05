@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useAuth } from '@renderer/stores/auth'
+import { usePlayer } from '@renderer/stores/player'
+import { PauseIcon, PlayIcon } from '@renderer/components/icons'
 import type { FavouriteShow } from '../../../../preload/index.d'
 
 export const Route = createFileRoute('/_authed/favourites')({
@@ -81,11 +83,29 @@ function formatBroadcastDate(iso: string): string {
   return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// Episode links use target="_blank" so setWindowOpenHandler hands them to the
-// default browser; episodes can't play in-app until SoundCloud/Mixcloud are supported.
 function ShowCard({ show }: { show: FavouriteShow }) {
   const episode = show.latestEpisode
-  const source = episode?.audioSources[0]?.source
+  const source = episode?.audioSources[0]
+  const isCurrent = usePlayer(
+    (s) => !!episode && s.source?.kind === 'episode' && s.source.track.pageUrl === episode.url
+  )
+  const isActive = usePlayer((s) => isCurrent && (s.status === 'playing' || s.status === 'loading'))
+
+  const onPlay = (): void => {
+    if (!episode || !source) return
+    const player = usePlayer.getState()
+    if (isCurrent) {
+      void player.toggle()
+      return
+    }
+    void player.playEpisode({
+      pageUrl: episode.url,
+      audioUrl: source.url,
+      title: episode.title,
+      subtitle: `${show.name} · ${formatBroadcastDate(episode.broadcastDate)}`,
+      artwork: episode.artwork ?? show.artwork
+    })
+  }
 
   return (
     <div className="card bg-base-200 shadow">
@@ -113,23 +133,27 @@ function ShowCard({ show }: { show: FavouriteShow }) {
 
       <div className="mt-auto p-3">
         {episode ? (
-          <a
-            href={episode.url}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between gap-2 rounded bg-base-300 px-2 py-1.5 text-xs hover:bg-base-100"
+          <button
+            className={`flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-base-100 disabled:cursor-not-allowed disabled:opacity-50 ${
+              isCurrent ? 'bg-primary/20' : 'bg-base-300'
+            }`}
+            onClick={onPlay}
+            disabled={!source}
             title={episode.title}
           >
-            <span className="truncate">
-              <span className="opacity-60">Latest · </span>
-              {formatBroadcastDate(episode.broadcastDate)}
+            <span className="flex min-w-0 items-center gap-1.5">
+              {isActive ? <PauseIcon className="size-3.5" /> : <PlayIcon className="size-3.5" />}
+              <span className="truncate">
+                <span className="opacity-60">Latest · </span>
+                {formatBroadcastDate(episode.broadcastDate)}
+              </span>
             </span>
             {source && (
               <span className="badge badge-ghost badge-xs shrink-0">
-                {SOURCE_LABELS[source] ?? source}
+                {SOURCE_LABELS[source.source] ?? source.source}
               </span>
             )}
-          </a>
+          </button>
         ) : (
           <p className="text-xs opacity-40">No episodes yet</p>
         )}

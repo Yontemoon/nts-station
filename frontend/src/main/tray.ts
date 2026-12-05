@@ -18,7 +18,7 @@ export function createTray(icon: string, getWin: () => BrowserWindow | null): vo
 
   const rebuild = (): void => {
     if (!tray) return
-    const nowPlaying = player.playing && player.title ? `NTS ${player.channel} · ${player.title}` : null
+    const nowPlaying = player.playing ? player.title : null
     tray.setToolTip(nowPlaying ?? 'NTS Station')
 
     const mode = getWindowMode()

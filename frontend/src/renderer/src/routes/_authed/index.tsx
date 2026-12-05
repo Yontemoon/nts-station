@@ -15,7 +15,9 @@ function Index() {
   return (
     <div className="p-6">
       <h1 className="mb-4 text-2xl font-bold">Live now</h1>
-      {error && <div className="alert alert-warning mb-4">Couldn&apos;t load schedule: {error}</div>}
+      {error && (
+        <div className="alert alert-warning mb-4">Couldn&apos;t load schedule: {error}</div>
+      )}
       <div className="grid gap-6 md:grid-cols-2">
         {CHANNELS.map((id) => (
           <ChannelCard key={id} id={id} />
@@ -27,7 +29,12 @@ function Index() {
 
 function ChannelCard({ id }: { id: ChannelId }) {
   const live = useLive((s) => s.channels[id])
-  const isCurrent = usePlayer((s) => s.channel === id && s.status !== 'idle' && s.status !== 'error')
+  const isCurrent = usePlayer(
+    (s) =>
+      s.source?.kind === 'live' &&
+      s.source.channel === id &&
+      (s.status === 'playing' || s.status === 'loading')
+  )
   const play = usePlayer((s) => s.play)
   const stop = usePlayer((s) => s.stop)
 
@@ -42,7 +49,9 @@ function ChannelCard({ id }: { id: ChannelId }) {
         <div className="flex items-center gap-2">
           <span className="badge badge-neutral">NTS {id}</span>
           {live && (
-            <span className="text-sm opacity-60">{formatTimeRange(live.now.start, live.now.end)}</span>
+            <span className="text-sm opacity-60">
+              {formatTimeRange(live.now.start, live.now.end)}
+            </span>
           )}
         </div>
         {live ? (

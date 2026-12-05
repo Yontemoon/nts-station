@@ -1,16 +1,19 @@
-import { usePlayer } from '@renderer/stores/player'
-import { useLive } from '@renderer/stores/live'
+import { usePlayer, type PlayerStatus } from '@renderer/stores/player'
 import { useWindow } from '@renderer/stores/window'
-import { formatTimeRange } from '@renderer/lib/nts'
-import { ExitFullScreenIcon, FullScreenIcon, MiniIcon, PlayIcon, StopIcon } from './icons'
+import { formatClock, useNowPlaying } from '@renderer/hooks/use-now-playing'
+import {
+  ExitFullScreenIcon,
+  FullScreenIcon,
+  MiniIcon,
+  PauseIcon,
+  PlayIcon,
+  StopIcon
+} from './icons'
 
 export function PlayerBar() {
-  const { channel, status, volume, muted, toggle, setVolume, toggleMute } = usePlayer()
-  const live = useLive((s) => (channel ? s.channels[channel] : undefined))
-  const now = live?.now
+  const { status, error, volume, muted, toggle, setVolume, toggleMute } = usePlayer()
+  const now = useNowPlaying()
   const { isFullScreen, toggleMini, toggleFullScreen } = useWindow()
-
-  const isActive = status === 'playing' || status === 'loading'
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center gap-4 border-t border-base-300 bg-base-200 px-4">
@@ -22,33 +25,33 @@ export function PlayerBar() {
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            {channel && <span className="badge badge-neutral badge-sm">NTS {channel}</span>}
-            {status === 'playing' && <span className="badge badge-error badge-sm">LIVE</span>}
-            {status === 'error' && <span className="badge badge-warning badge-sm">Stream error</span>}
+            {now?.channel && (
+              <span className="badge badge-neutral badge-sm">NTS {now.channel}</span>
+            )}
+            {now?.isLive && status === 'playing' && (
+              <span className="badge badge-error badge-sm">LIVE</span>
+            )}
+            {status === 'error' && (
+              <span className="badge badge-warning badge-sm" title={error ?? undefined}>
+                {error ?? 'Stream error'}
+              </span>
+            )}
           </div>
           <div className="truncate font-semibold">{now?.title ?? 'Pick a channel'}</div>
-          {now && (
-            <div className="truncate text-xs opacity-60">
-              {formatTimeRange(now.start, now.end)}
-              {now.location && ` · ${now.location}`}
-            </div>
-          )}
+          {now?.subtitle && <div className="truncate text-xs opacity-60">{now.subtitle}</div>}
         </div>
       </div>
 
-      <button
-        className="btn btn-circle btn-primary"
-        onClick={() => void toggle()}
-        aria-label={isActive ? 'Stop' : 'Play'}
-      >
-        {status === 'loading' ? (
-          <span className="loading loading-spinner loading-sm" />
-        ) : isActive ? (
-          <StopIcon />
-        ) : (
-          <PlayIcon />
-        )}
-      </button>
+      <div className="flex w-full max-w-md flex-col items-center gap-1">
+        <button
+          className="btn btn-circle btn-primary"
+          onClick={() => void toggle()}
+          aria-label={actionLabel(status, now?.isLive ?? true)}
+        >
+          <ToggleIcon status={status} isLive={now?.isLive ?? true} />
+        </button>
+        {now && !now.isLive && <SeekBar />}
+      </div>
 
       <div className="flex flex-1 items-center justify-end gap-2">
         <button className="btn btn-ghost btn-sm" onClick={toggleMute} aria-label="Mute">
@@ -83,4 +86,48 @@ export function PlayerBar() {
       </div>
     </div>
   )
+}
+
+// Its own component so timeupdate ticks only re-render the bar, not the whole player.
+function SeekBar() {
+  const currentTime = usePlayer((s) => s.currentTime)
+  const duration = usePlayer((s) => s.duration)
+  const seek = usePlayer((s) => s.seek)
+
+  return (
+    <div className="flex w-full items-center gap-2 text-xs tabular-nums opacity-80">
+      <span className="w-14 text-right">{formatClock(currentTime)}</span>
+      <input
+        type="range"
+        min={0}
+        max={duration ?? 0}
+        step={1}
+        value={Math.min(currentTime, duration ?? 0)}
+        disabled={!duration}
+        onChange={(e) => seek(Number(e.target.value))}
+        className="range range-xs flex-1"
+        aria-label="Seek"
+      />
+      <span className="w-14">{duration ? formatClock(duration) : '--:--'}</span>
+    </div>
+  )
+}
+
+export function actionLabel(status: PlayerStatus, isLive: boolean): string {
+  if (status !== 'playing' && status !== 'loading') return 'Play'
+  return isLive ? 'Stop' : 'Pause'
+}
+
+export function ToggleIcon({
+  status,
+  isLive,
+  className
+}: {
+  status: PlayerStatus
+  isLive: boolean
+  className?: string
+}) {
+  if (status === 'loading') return <span className="loading loading-spinner loading-sm" />
+  if (status !== 'playing') return <PlayIcon className={className} />
+  return isLive ? <StopIcon className={className} /> : <PauseIcon className={className} />
 }

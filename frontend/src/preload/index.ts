@@ -28,6 +28,10 @@ const api: Api = {
   },
   shows: {
     getFavourites: () => ipcRenderer.invoke('shows:get-favourites')
+  },
+  episodes: {
+    resolveStream: (audioUrl, opts) =>
+      ipcRenderer.invoke('episodes:resolve-stream', audioUrl, opts?.fresh === true)
   }
 }
 

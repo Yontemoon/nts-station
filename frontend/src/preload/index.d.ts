@@ -21,15 +21,32 @@ export type SessionUser = {
   displayName: string | null
 }
 
+export type AudioSource = {
+  url: string
+  source: 'soundcloud' | 'mixcloud' | (string & {})
+}
+
+export type FavouriteEpisode = {
+  alias: string
+  title: string
+  /** ISO string rather than Date so the type matches what crosses IPC. */
+  broadcastDate: string
+  location?: string
+  artwork?: string
+  audioSources: AudioSource[]
+  url: string
+}
+
 export type FavouriteShow = {
   alias: string
   name: string
   description?: string
   location?: string
-  genres: string[]
   artwork?: string
-  /** nts.live show page */
-  url?: string
+  thumbnail?: string
+  url: string
+  favouritedAt: string
+  latestEpisode?: FavouriteEpisode
 }
 
 export type Api = {
@@ -44,7 +61,6 @@ export type Api = {
   player: {
     /** Tell the main process what's playing (tray menu + tooltip). */
     reportState: (state: PlayerState) => void
-    /** Commands from the tray menu. */
     onCommand: (cb: (cmd: PlayerCommand) => void) => () => void
   }
   /** NTS account. Tokens never leave the main process. */

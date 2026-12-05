@@ -72,35 +72,69 @@ function Favourites() {
   )
 }
 
+const SOURCE_LABELS: Record<string, string> = {
+  soundcloud: 'SoundCloud',
+  mixcloud: 'Mixcloud'
+}
+
+function formatBroadcastDate(iso: string): string {
+  return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+// Links use target="_blank" so setWindowOpenHandler hands them to the default
+// browser; episodes can't play in-app until SoundCloud/Mixcloud are supported.
 function ShowCard({ show }: { show: FavouriteShow }) {
-  const body = (
-    <>
-      <figure className="aspect-square bg-base-300">
-        {show.artwork && <img src={show.artwork} alt="" className="size-full object-cover" />}
-      </figure>
-      <div className="card-body gap-1 p-3">
-        <h2 className="line-clamp-2 font-semibold">{show.name}</h2>
-        {show.location && <p className="text-xs opacity-60">{show.location}</p>}
-        {show.genres.length > 0 && (
-          <p className="truncate text-xs opacity-50">{show.genres.slice(0, 3).join(' · ')}</p>
+  const episode = show.latestEpisode
+  const source = episode?.audioSources[0]?.source
+
+  return (
+    <div className="card bg-base-200 shadow">
+      <a href={show.url} target="_blank" rel="noreferrer" className="group">
+        <figure className="aspect-square bg-base-300">
+          {show.artwork && (
+            <img
+              src={show.artwork}
+              alt=""
+              loading="lazy"
+              className="size-full object-cover transition group-hover:opacity-80"
+            />
+          )}
+        </figure>
+        <div className="flex flex-col gap-1 px-3 pt-3">
+          <h2 className="line-clamp-2 font-semibold group-hover:underline">{show.name}</h2>
+          {show.location && <p className="text-xs opacity-60">{show.location}</p>}
+          {show.description && (
+            <p className="line-clamp-2 text-xs opacity-50" title={show.description}>
+              {show.description}
+            </p>
+          )}
+        </div>
+      </a>
+
+      <div className="mt-auto p-3">
+        {episode ? (
+          <a
+            href={episode.url}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between gap-2 rounded bg-base-300 px-2 py-1.5 text-xs hover:bg-base-100"
+            title={episode.title}
+          >
+            <span className="truncate">
+              <span className="opacity-60">Latest · </span>
+              {formatBroadcastDate(episode.broadcastDate)}
+            </span>
+            {source && (
+              <span className="badge badge-ghost badge-xs shrink-0">
+                {SOURCE_LABELS[source] ?? source}
+              </span>
+            )}
+          </a>
+        ) : (
+          <p className="text-xs opacity-40">No episodes yet</p>
         )}
       </div>
-    </>
-  )
-
-  // Episodes play from Mixcloud/SoundCloud, so for now link out to the show page.
-  // setWindowOpenHandler in the main process opens this in the default browser.
-  return show.url ? (
-    <a
-      href={show.url}
-      target="_blank"
-      rel="noreferrer"
-      className="card bg-base-200 shadow transition hover:ring-2 hover:ring-primary"
-    >
-      {body}
-    </a>
-  ) : (
-    <div className="card bg-base-200 shadow">{body}</div>
+    </div>
   )
 }
 

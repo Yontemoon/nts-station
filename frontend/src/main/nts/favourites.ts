@@ -1,48 +1,83 @@
-import { is } from '@electron-toolkit/utils'
-import type { FavouriteShow } from '../../preload/index.d'
+import type { AudioSource, FavouriteEpisode, FavouriteShow } from '../../preload/index.d'
 import { getIdToken } from './auth'
 import { FAVOURITES_URL } from './constants'
 
-// The favourites endpoint is a private Firebase callable function, so the
-// item shape isn't documented. Read fields defensively and fall back to
-// whatever looks right. Matches NTS's public v2 "show" objects where possible.
-type RawShow = Record<string, unknown> & {
-  show_alias?: string
-  alias?: string
-  name?: string
-  title?: string
+type NtsImage = {
+  medium_large?: string
+  thumb?: string
+}
+
+type NtsLatestEpisode = {
+  name: string
+  episode_alias: string
+  broadcast_date: string
+  episode_pathname: string | null
+  location_long?: string
+  image?: NtsImage
+  audio_sources?: AudioSource[]
+}
+
+type NtsFavouriteArticle = {
+  show_alias: string
+  name: string
   description?: string
   location_long?: string
-  genres?: { value?: string; name?: string }[]
-  media?: { picture_medium?: string; picture_large?: string; picture_small?: string }
-  image?: string
-  show?: RawShow
+  image?: NtsImage
+  latest_episode?: NtsLatestEpisode | null
 }
 
-function str(v: unknown): string | undefined {
-  return typeof v === 'string' && v.trim() ? v : undefined
+type NtsFavourite = {
+  article?: NtsFavouriteArticle | null
+  show_alias: string
+  // Empty string for show favourites; episode favourites aren't handled yet.
+  episode_alias: string
+  created_at: string
+  doc_ids: string[]
+  device_id: string
 }
 
-function normalise(raw: RawShow): FavouriteShow | null {
-  // Some shapes wrap the show: { show: {...}, created_at: ... }
-  const s = raw.show && typeof raw.show === 'object' ? { ...raw, ...raw.show } : raw
+type NtsFavouritesResponse = {
+  result?: NtsFavourite[]
+  error?: { message?: string; status?: string }
+}
 
-  const alias = str(s.show_alias) ?? str(s.alias)
-  const name = str(s.name) ?? str(s.title)
-  if (!alias && !name) return null
+const NTS_SITE = 'https://www.nts.live'
+
+// NTS descriptions come straight from a CMS and often carry "\r\n" padding.
+function clean(text?: string | null): string | undefined {
+  const trimmed = text?.trim()
+  return trimmed || undefined
+}
+
+function toEpisode(showAlias: string, ep: NtsLatestEpisode): FavouriteEpisode {
+  return {
+    alias: ep.episode_alias,
+    title: ep.name,
+    broadcastDate: ep.broadcast_date,
+    location: clean(ep.location_long),
+    artwork: ep.image?.medium_large,
+    audioSources: ep.audio_sources ?? [],
+    url: `${NTS_SITE}${ep.episode_pathname ?? `/shows/${showAlias}/episodes/${ep.episode_alias}`}`
+  }
+}
+
+function toShow(fav: NtsFavourite): FavouriteShow | null {
+  const article = fav.article
+  // A favourite whose show was unpublished comes back without an article.
+  if (!article) return null
 
   return {
-    alias: alias ?? name!,
-    name: name ?? alias!,
-    description: str(s.description),
-    location: str(s.location_long),
-    genres: (s.genres ?? []).map((g) => g.value ?? g.name).filter((g): g is string => !!g),
-    artwork:
-      str(s.media?.picture_large) ??
-      str(s.media?.picture_medium) ??
-      str(s.media?.picture_small) ??
-      str(s.image),
-    url: alias ? `https://www.nts.live/shows/${alias}` : undefined
+    alias: article.show_alias,
+    name: article.name,
+    description: clean(article.description),
+    location: clean(article.location_long),
+    artwork: article.image?.medium_large,
+    thumbnail: article.image?.thumb,
+    url: `${NTS_SITE}/shows/${article.show_alias}`,
+    favouritedAt: fav.created_at,
+    latestEpisode: article.latest_episode
+      ? toEpisode(article.show_alias, article.latest_episode)
+      : undefined
   }
 }
 
@@ -58,13 +93,8 @@ export async function getFavourites(): Promise<FavouriteShow[]> {
   })
   if (!res.ok) throw new Error(`NTS favourites returned ${res.status}`)
 
-  const body = (await res.json()) as { result?: unknown; error?: { message?: string } }
+  const body = (await res.json()) as NtsFavouritesResponse
   if (body.error) throw new Error(body.error.message ?? 'NTS favourites failed')
 
-  const items = Array.isArray(body.result) ? (body.result as RawShow[]) : []
-  if (items.length && is.dev) {
-    // Handy while the response shape is still unknown.
-    console.log('[favourites] first raw item:', JSON.stringify(items[0]).slice(0, 1500))
-  }
-  return items.map(normalise).filter((s): s is FavouriteShow => s !== null)
+  return (body.result ?? []).map(toShow).filter((s): s is FavouriteShow => s !== null)
 }

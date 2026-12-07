@@ -5,6 +5,7 @@ import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { TrashIcon } from '@renderer/components/icons'
 import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
+import { Button } from '@renderer/components/ui/button'
 
 export const Route = createFileRoute('/_authed/library')({
   component: Library
@@ -47,13 +48,14 @@ function Library() {
     <div className="p-6">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Library</h1>
-        <button
-          className="btn btn-ghost btn-sm"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => void onRefresh()}
           disabled={refreshing}
         >
           Refresh
-        </button>
+        </Button>
       </div>
 
       {error && <div className="alert alert-warning mb-4 text-sm">{error}</div>}
@@ -143,15 +145,17 @@ function LibraryRow({ item }: { item: LibraryItem }) {
             artwork: meta?.artwork
           }}
         />
-        <button
-          className="btn btn-ghost btn-circle btn-sm"
+        <Button
+          variant="ghost"
+          size="sm"
+          shape="circle"
           onClick={() => void onRemove()}
           disabled={removing}
           aria-label={`Delete ${title}`}
           title="Delete from library"
         >
           <TrashIcon className="size-4" />
-        </button>
+        </Button>
       </div>
     </li>
   )
@@ -181,12 +185,13 @@ function JobRow({ job }: { job: DownloadJob }) {
         </p>
       </div>
       {job.status === 'failed' ? (
-        <button
-          className="btn btn-ghost btn-xs"
+        <Button
+          variant="ghost"
+          size="xs"
           onClick={() => void download(job.showAlias, job.episodeAlias)}
         >
           Retry
-        </button>
+        </Button>
       ) : (
         <progress
           className="progress progress-primary w-32"

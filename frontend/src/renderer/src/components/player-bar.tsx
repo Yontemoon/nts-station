@@ -9,6 +9,7 @@ import {
   PlayIcon,
   StopIcon
 } from './icons'
+import { Button } from '@renderer/components/ui/button'
 
 export function PlayerBar() {
   const { status, error, volume, muted, toggle, setVolume, toggleMute } = usePlayer()
@@ -43,20 +44,21 @@ export function PlayerBar() {
       </div>
 
       <div className="flex w-full max-w-md flex-col items-center gap-1">
-        <button
-          className="btn btn-circle btn-primary"
+        <Button
+          variant="primary"
+          shape="circle"
           onClick={() => void toggle()}
           aria-label={actionLabel(status, now?.isLive ?? true)}
         >
           <ToggleIcon status={status} isLive={now?.isLive ?? true} />
-        </button>
+        </Button>
         {now && !now.isLive && <SeekBar />}
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-2">
-        <button className="btn btn-ghost btn-sm" onClick={toggleMute} aria-label="Mute">
+        <Button variant="ghost" size="sm" onClick={toggleMute} aria-label="Mute">
           {muted || volume === 0 ? 'Unmute' : 'Mute'}
-        </button>
+        </Button>
         <input
           type="range"
           min={0}
@@ -67,22 +69,26 @@ export function PlayerBar() {
           className="range range-xs w-28"
           aria-label="Volume"
         />
-        <button
-          className="btn btn-ghost btn-square btn-sm"
+        <Button
+          variant="ghost"
+          size="sm"
+          shape="square"
           onClick={toggleMini}
           aria-label="Mini player"
           title="Mini player (⌘⇧M)"
         >
           <MiniIcon />
-        </button>
-        <button
-          className="btn btn-ghost btn-square btn-sm"
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          shape="square"
           onClick={toggleFullScreen}
           aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
           title="Full screen (⌘⇧F)"
         >
           {isFullScreen ? <ExitFullScreenIcon /> : <FullScreenIcon />}
-        </button>
+        </Button>
       </div>
     </div>
   )

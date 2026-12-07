@@ -7,6 +7,7 @@ import { startLivePolling } from '@renderer/stores/live'
 import { startWindowSync, useWindow } from '@renderer/stores/window'
 import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
 import { useAuth } from '@renderer/stores/auth'
+import { Button } from '@renderer/components/ui/button'
 
 const RootLayout = () => {
   useEffect(() => startLivePolling(), [])
@@ -62,9 +63,9 @@ function AccountMenu() {
   return (
     <div className="ml-auto flex items-center gap-2">
       <span className="text-sm opacity-70">{user.displayName ?? user.email}</span>
-      <button className="btn btn-ghost btn-sm" onClick={() => void signOut()}>
+      <Button variant="ghost" size="sm" onClick={() => void signOut()}>
         Sign out
-      </button>
+      </Button>
     </div>
   )
 }

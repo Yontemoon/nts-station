@@ -9,6 +9,7 @@ import {
 import type { EpisodeTrack } from '@renderer/stores/player'
 import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
+import { Button } from '@renderer/components/ui/button'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias')({
   loader: async ({ params, abortController }) => {
@@ -160,10 +161,9 @@ function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
 
       {hasMore && (
         <div className="mt-4 flex justify-center">
-          <button className="btn btn-sm" onClick={() => void loadMore()} disabled={loadingMore}>
-            {loadingMore && <span className="loading loading-spinner loading-xs" />}
+          <Button size="sm" onClick={() => void loadMore()} loading={loadingMore}>
             Load more
-          </button>
+          </Button>
         </div>
       )}
     </section>
@@ -230,9 +230,9 @@ function ShowError({ error }: ErrorComponentProps) {
         <span>
           Couldn&apos;t load this show: {error instanceof Error ? error.message : String(error)}
         </span>
-        <button className="btn btn-sm" onClick={() => void router.invalidate()}>
+        <Button size="sm" onClick={() => void router.invalidate()}>
           Retry
-        </button>
+        </Button>
       </div>
     </div>
   )

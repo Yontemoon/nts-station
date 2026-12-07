@@ -1,6 +1,7 @@
 import { usePlayer, isSameTrack, type EpisodeTrack } from '@renderer/stores/player'
 import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library'
 import { DownloadIcon, PauseIcon, PlayIcon } from './icons'
+import { Button } from '@renderer/components/ui/button'
 
 const STATUS_LABELS = {
   queued: 'Queued',
@@ -26,7 +27,6 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
   )
   const status = usePlayer((s) => s.status)
 
-  const btn = `btn btn-circle btn-${size}`
   const icon = size === 'xs' ? 'size-3.5' : 'size-4'
 
   if (isSaved) {
@@ -37,8 +37,10 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
       else void player.playEpisode(track)
     }
     return (
-      <button
-        className={`${btn} ${isCurrent ? 'btn-primary' : 'btn-ghost'}`}
+      <Button
+        variant={isCurrent ? 'primary' : 'ghost'}
+        size={size}
+        shape="circle"
         onClick={onClick}
         aria-label={isActive ? `Pause ${track.title}` : `Play ${track.title}`}
         title={isActive ? 'Pause' : 'Play'}
@@ -50,7 +52,7 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
         ) : (
           <PlayIcon className={icon} />
         )}
-      </button>
+      </Button>
     )
   }
 
@@ -78,8 +80,10 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
   }
 
   return (
-    <button
-      className={`${btn} btn-ghost`}
+    <Button
+      variant="ghost"
+      size={size}
+      shape="circle"
       onClick={() => void download(track.showAlias, track.episodeAlias)}
       disabled={!downloadable}
       aria-label={`Download ${track.title}`}
@@ -92,6 +96,6 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
       }
     >
       <DownloadIcon className={`${icon} ${job?.status === 'failed' ? 'text-error' : ''}`} />
-    </button>
+    </Button>
   )
 }

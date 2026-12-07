@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { ensureSessionLoaded, isSignedIn, useAuth } from '@renderer/stores/auth'
+import { Button } from '@renderer/components/ui/button'
+import { Card, CardTitle } from '@renderer/components/ui/card'
 
 type SignInSearch = { redirect?: string }
 
@@ -40,48 +42,49 @@ function SignIn() {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
-      <form className="card w-full max-w-sm bg-base-200 shadow" onSubmit={(e) => void onSubmit(e)}>
-        <div className="card-body gap-4">
-          <h1 className="card-title text-2xl">NTS Station</h1>
-          <p className="text-sm opacity-70">
-            Sign in with your nts.live account to listen live and see your favourite shows.
-          </p>
+      <form className="w-full max-w-sm" onSubmit={(e) => void onSubmit(e)}>
+        <Card className="shadow">
+          <div className="flex flex-col gap-4">
+            <CardTitle className="text-2xl">NTS Station</CardTitle>
+            <p className="text-sm opacity-70">
+              Sign in with your nts.live account to listen live and see your favourite shows.
+            </p>
 
-          <label className="flex flex-col gap-1">
-            <span className="text-sm">Email</span>
-            <input
-              type="email"
-              autoComplete="email"
-              autoFocus
-              required
-              className="input w-full"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-sm">Password</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              required
-              className="input w-full"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-sm">Email</span>
+              <input
+                type="email"
+                autoComplete="email"
+                autoFocus
+                required
+                className="input w-full"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-sm">Password</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                className="input w-full"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
 
-          {error && <div className="alert alert-error text-sm">{error}</div>}
+            {error && <div className="alert alert-error text-sm">{error}</div>}
 
-          <button className="btn btn-primary" type="submit" disabled={submitting}>
-            {submitting && <span className="loading loading-spinner loading-sm" />}
-            Sign in
-          </button>
-          <p className="text-xs opacity-50">
-            Your password goes straight to NTS. Only an encrypted session token is stored on this
-            computer.
-          </p>
-        </div>
+            <Button variant="primary" type="submit" loading={submitting}>
+              Sign in
+            </Button>
+            <p className="text-xs opacity-50">
+              Your password goes straight to NTS. Only an encrypted session token is stored on this
+              computer.
+            </p>
+          </div>
+        </Card>
       </form>
     </div>
   )

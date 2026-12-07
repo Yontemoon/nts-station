@@ -4,6 +4,7 @@ import { useAuth } from '@renderer/stores/auth'
 import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import type { FavouriteShow } from '../../../../preload/index.d'
+import { Button } from '@renderer/components/ui/button'
 
 export const Route = createFileRoute('/_authed/favourites')({
   component: Favourites
@@ -37,13 +38,14 @@ function Favourites() {
     <div className="p-6">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Your favourites</h1>
-        <button
-          className="btn btn-ghost btn-sm"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => void load()}
           disabled={state.kind === 'loading'}
         >
           Refresh
-        </button>
+        </Button>
       </div>
 
       {state.kind === 'loading' && <PageSpinner />}
@@ -51,9 +53,9 @@ function Favourites() {
       {state.kind === 'error' && (
         <div className="alert alert-error">
           <span>Couldn&apos;t load favourites: {state.message}</span>
-          <button className="btn btn-sm" onClick={() => void load()}>
+          <Button size="sm" onClick={() => void load()}>
             Retry
-          </button>
+          </Button>
         </div>
       )}
 

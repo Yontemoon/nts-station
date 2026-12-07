@@ -4,6 +4,7 @@ import { useNowPlaying } from '@renderer/hooks/use-now-playing'
 import type { ChannelId } from '@renderer/lib/nts'
 import { ExpandIcon } from './icons'
 import { actionLabel, ToggleIcon } from './player-bar'
+import { Button } from '@renderer/components/ui/button'
 
 // The main process fixes the window at 380×96 (MINI_SIZE in main/window.ts),
 // so this layout can't grow.
@@ -25,13 +26,14 @@ export function MiniPlayer() {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-1">
           {(['1', '2'] as ChannelId[]).map((id) => (
-            <button
+            <Button
               key={id}
-              className={`btn btn-xs ${now?.channel === id && isActive ? 'btn-primary' : 'btn-ghost'}`}
+              size="xs"
+              variant={now?.channel === id && isActive ? 'primary' : 'ghost'}
               onClick={() => void play(id)}
             >
               NTS {id}
-            </button>
+            </Button>
           ))}
           {isLive && status === 'playing' && (
             <span className="badge badge-error badge-xs">LIVE</span>
@@ -43,22 +45,28 @@ export function MiniPlayer() {
         </div>
       </div>
 
-      <button
-        className="btn btn-circle btn-primary btn-sm shrink-0"
+      <Button
+        variant="primary"
+        size="sm"
+        shape="circle"
+        className="shrink-0"
         onClick={() => void toggle()}
         aria-label={actionLabel(status, isLive)}
       >
         <ToggleIcon status={status} isLive={isLive} className="size-4" />
-      </button>
+      </Button>
 
-      <button
-        className="btn btn-ghost btn-square btn-sm shrink-0"
+      <Button
+        variant="ghost"
+        size="sm"
+        shape="square"
+        className="shrink-0"
         onClick={() => setMode('full')}
         aria-label="Expand to full player"
         title="Expand (⌘⇧M)"
       >
         <ExpandIcon className="size-4" />
-      </button>
+      </Button>
 
       {!isLive && <MiniProgress />}
     </div>

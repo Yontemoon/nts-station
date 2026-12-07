@@ -1,6 +1,6 @@
 import { usePlayer, isSameTrack, type EpisodeTrack } from '@renderer/stores/player'
 import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library'
-import { DownloadIcon, PauseIcon, PlayIcon } from './icons'
+import { Download, Pause, Play } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 
 const STATUS_LABELS = {
@@ -48,9 +48,9 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
         {isCurrent && status === 'loading' ? (
           <span className="loading loading-spinner loading-xs" />
         ) : isActive ? (
-          <PauseIcon className={icon} />
+          <Pause className={icon} fill="currentColor" />
         ) : (
-          <PlayIcon className={icon} />
+          <Play className={icon} fill="currentColor" />
         )}
       </Button>
     )
@@ -95,7 +95,7 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
             : 'Download to your library'
       }
     >
-      <DownloadIcon className={`${icon} ${job?.status === 'failed' ? 'text-error' : ''}`} />
+      <Download className={`${icon} ${job?.status === 'failed' ? 'text-error' : ''}`} />
     </Button>
   )
 }

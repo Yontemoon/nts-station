@@ -1,14 +1,7 @@
 import { usePlayer, type PlayerStatus } from '@renderer/stores/player'
 import { useWindow } from '@renderer/stores/window'
 import { formatClock, useNowPlaying } from '@renderer/hooks/use-now-playing'
-import {
-  ExitFullScreenIcon,
-  FullScreenIcon,
-  MiniIcon,
-  PauseIcon,
-  PlayIcon,
-  StopIcon
-} from './icons'
+import { Maximize, Minimize, Pause, PictureInPicture2, Play, Square } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 
 export function PlayerBar() {
@@ -77,7 +70,7 @@ export function PlayerBar() {
           aria-label="Mini player"
           title="Mini player (⌘⇧M)"
         >
-          <MiniIcon />
+          <PictureInPicture2 className="size-5" />
         </Button>
         <Button
           variant="ghost"
@@ -87,7 +80,7 @@ export function PlayerBar() {
           aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
           title="Full screen (⌘⇧F)"
         >
-          {isFullScreen ? <ExitFullScreenIcon /> : <FullScreenIcon />}
+          {isFullScreen ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
         </Button>
       </div>
     </div>
@@ -127,13 +120,18 @@ export function actionLabel(status: PlayerStatus, isLive: boolean): string {
 export function ToggleIcon({
   status,
   isLive,
-  className
+  className = 'size-5'
 }: {
   status: PlayerStatus
   isLive: boolean
   className?: string
 }) {
   if (status === 'loading') return <span className="loading loading-spinner loading-sm" />
-  if (status !== 'playing') return <PlayIcon className={className} />
-  return isLive ? <StopIcon className={className} /> : <PauseIcon className={className} />
+  // Filled to keep the solid transport-control look the custom icons had.
+  if (status !== 'playing') return <Play className={className} fill="currentColor" />
+  return isLive ? (
+    <Square className={className} fill="currentColor" />
+  ) : (
+    <Pause className={className} fill="currentColor" />
+  )
 }

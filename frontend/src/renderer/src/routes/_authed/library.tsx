@@ -3,7 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { fetchEpisode, type ShowEpisode } from '@renderer/lib/nts-shows'
 import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
-import { TrashIcon } from '@renderer/components/icons'
+import { Trash2 } from 'lucide-react'
 import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
 import { Button } from '@renderer/components/ui/button'
 
@@ -48,12 +48,7 @@ function Library() {
     <div className="p-6">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Library</h1>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void onRefresh()}
-          disabled={refreshing}
-        >
+        <Button variant="ghost" size="sm" onClick={() => void onRefresh()} disabled={refreshing}>
           Refresh
         </Button>
       </div>
@@ -154,7 +149,7 @@ function LibraryRow({ item }: { item: LibraryItem }) {
           aria-label={`Delete ${title}`}
           title="Delete from library"
         >
-          <TrashIcon className="size-4" />
+          <Trash2 className="size-4" />
         </Button>
       </div>
     </li>

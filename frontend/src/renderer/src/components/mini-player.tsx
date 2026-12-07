@@ -2,7 +2,7 @@ import { usePlayer } from '@renderer/stores/player'
 import { useWindow } from '@renderer/stores/window'
 import { useNowPlaying } from '@renderer/hooks/use-now-playing'
 import type { ChannelId } from '@renderer/lib/nts'
-import { ExpandIcon } from './icons'
+import { Maximize2 } from 'lucide-react'
 import { actionLabel, ToggleIcon } from './player-bar'
 import { Button } from '@renderer/components/ui/button'
 
@@ -65,7 +65,7 @@ export function MiniPlayer() {
         aria-label="Expand to full player"
         title="Expand (⌘⇧M)"
       >
-        <ExpandIcon className="size-4" />
+        <Maximize2 className="size-4" />
       </Button>
 
       {!isLive && <MiniProgress />}

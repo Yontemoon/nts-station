@@ -16,6 +16,10 @@ let loadToken = 0
 // dead URL. One silent refetch covers that without retry loops.
 let retriedCurrentEpisode = false
 
+// Resuming on an expired URL fails, so resume fetches a new URL when the old one is about to expire.
+let episodeUrlExpiresAt = 0
+const URL_EXPIRY_MARGIN_MS = 60_000
+
 export type EpisodeTrack = {
   showAlias: string
   episodeAlias: string
@@ -75,8 +79,18 @@ async function startPlayback(token: number): Promise<void> {
     // AbortError happens when the user switches source mid-load.
     if (token !== loadToken) return
     if (err instanceof DOMException && err.name === 'AbortError') return
-    console.error('Playback failed', err)
-    usePlayer.setState({ status: 'error', error: 'Playback failed.' })
+    const name = err instanceof DOMException ? err.name : 'Error'
+    console.error('Playback failed', name, err)
+    if (name === 'NotAllowedError') {
+      usePlayer.setState({ status: 'error', error: 'Playback was blocked.' })
+    } else if (usePlayer.getState().source?.kind === 'episode') {
+      // A bad or expired URL usually fires the `error` event before play() rejects, and
+      // that event already started a retry. Handling the rejection here as well covers
+      // the case where no `error` event fires.
+      await handleEpisodeFailure(`${name}: ${err instanceof Error ? err.message : String(err)}`)
+    } else {
+      usePlayer.setState({ status: 'error', error: 'Playback failed.' })
+    }
   }
 }
 
@@ -89,6 +103,9 @@ async function handleEpisodeFailure(reason: string): Promise<void> {
     return
   }
   console.error('Episode playback failed', reason)
+  // Without this, a play() rejection that is still pending sees a matching token
+  // and overwrites this message.
+  ++loadToken
   detach()
   usePlayer.setState({ status: 'error', error: 'This episode stopped playing.' })
 }
@@ -146,6 +163,7 @@ const usePlayer = create<TPlayerStore>()(
         }
 
         attach(res.data.url)
+        episodeUrlExpiresAt = Date.parse(res.data.expiresAt)
         if (startAt > 0) {
           audio.addEventListener('loadedmetadata', () => (audio.currentTime = startAt), {
             once: true
@@ -164,7 +182,8 @@ const usePlayer = create<TPlayerStore>()(
         const { source, status, play, playEpisode, lastChannel, currentTime } = get()
         if (!source) return play(lastChannel)
         if (source.kind === 'live') return play(source.channel)
-        if (status === 'paused' && audio.getAttribute('src')) {
+        const urlStillValid = Date.now() < episodeUrlExpiresAt - URL_EXPIRY_MARGIN_MS
+        if (status === 'paused' && audio.getAttribute('src') && urlStillValid) {
           set({ status: 'loading' })
           return startPlayback(loadToken)
         }
@@ -215,7 +234,12 @@ function applyVolume(): void {
 applyVolume()
 usePlayer.subscribe(applyVolume)
 
-audio.addEventListener('playing', () => usePlayer.setState({ status: 'playing' }))
+audio.addEventListener('playing', () => {
+  // Once playback works again, a later failure (for example, the URL expiring during
+  // another long pause) gets its own retry.
+  retriedCurrentEpisode = false
+  usePlayer.setState({ status: 'playing' })
+})
 audio.addEventListener('waiting', () => {
   if (usePlayer.getState().status === 'playing') usePlayer.setState({ status: 'loading' })
 })

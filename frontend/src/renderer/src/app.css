@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 
 @plugin "daisyui" {
-  themes: nord --default, abyss --prefersdark, cupcake, dracula;
-
+  themes: dracula --default;
   logs: true;
 }

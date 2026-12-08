@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { PlayerBar } from '@renderer/components/player-bar'
 import { MiniPlayer } from '@renderer/components/mini-player'
@@ -7,7 +7,7 @@ import { startLivePolling } from '@renderer/stores/live'
 import { startWindowSync, useWindow } from '@renderer/stores/window'
 import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
 import { useAuth } from '@renderer/stores/auth'
-import { Button } from '@renderer/components/ui/button'
+import { Sidebar } from '@renderer/components/sidebar'
 
 const RootLayout = () => {
   useEffect(() => startLivePolling(), [])
@@ -31,42 +31,16 @@ const RootLayout = () => {
 
   return (
     <>
-      <nav className="flex items-center gap-4 p-2">
-        <Link to="/" className="[&.active]:font-bold">
-          Live
-        </Link>
-        <Link to="/favourites" className="[&.active]:font-bold">
-          Favourites
-        </Link>
-        <Link to="/library" className="[&.active]:font-bold">
-          Library
-        </Link>
-        <Link to="/about" className="[&.active]:font-bold">
-          About
-        </Link>
-        <AccountMenu />
-      </nav>
-      <hr />
-      {/* pb-24 keeps content clear of the fixed player bar */}
-      <main className="pb-24">
-        <Outlet />
-      </main>
+      <div className="flex min-h-screen">
+        <Sidebar />
+        {/* pb-24 keeps content clear of the fixed player bar */}
+        <main className="min-w-0 flex-1 pb-24">
+          <Outlet />
+        </main>
+      </div>
       <PlayerBar />
       {import.meta.env.DEV && <TanStackRouterDevtools position="top-right" />}
     </>
-  )
-}
-
-function AccountMenu() {
-  const { user, signOut } = useAuth()
-  if (!user) return null
-  return (
-    <div className="ml-auto flex items-center gap-2">
-      <span className="text-sm opacity-70">{user.displayName ?? user.email}</span>
-      <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-        Sign out
-      </Button>
-    </div>
   )
 }
 

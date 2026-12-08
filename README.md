@@ -98,13 +98,20 @@ Every route except `/health` needs an `x-api-key` header.
 - [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and `ffmpeg` installed on the machine that runs the server (`brew install yt-dlp ffmpeg`)
 - An S3-compatible bucket (the deployed setup uses Railway storage)
 
-### Server
+### Install and run
+
+From the repo root:
 
 ```bash
-cd server
-pnpm install
-pnpm dev          # http://localhost:3000
+pnpm install:all  # installs server/ and frontend/
+pnpm dev          # starts the server (http://localhost:3000) and the desktop app
 ```
+
+To start only one side, run `pnpm dev:server` or `pnpm dev:frontend`.
+
+Both sides need a `.env` file first. See below.
+
+### Server
 
 Create `server/.env` with these variables:
 
@@ -120,12 +127,6 @@ Create `server/.env` with these variables:
 
 ### Desktop app
 
-```bash
-cd frontend
-pnpm install
-pnpm dev
-```
-
 Create `frontend/.env` with these variables:
 
 | Variable | Description |
@@ -133,7 +134,7 @@ Create `frontend/.env` with these variables:
 | `MAIN_VITE_SERVER_URL` | Library server URL (defaults to `http://localhost:3000`) |
 | `MAIN_VITE_SERVER_API_KEY` | Must match the server's `API_KEY` |
 
-Other useful scripts:
+Other useful scripts (run from `frontend/`):
 
 | Command | Description |
 | --- | --- |
@@ -162,6 +163,7 @@ nts-station/
 │       ├── lib/           S3, NTS lookups, yt-dlp/ffmpeg
 │       ├── middleware/    API key check
 │       └── routes/        downloads, library, subscriptions
+├── package.json           Root scripts: install:all, dev
 └── CLAUDE.md              Coding conventions
 ```
 

@@ -1,0 +1,10 @@
+{
+  "name": "nts-station",
+  "private": true,
+  "scripts": {
+    "install:all": "pnpm --dir server install && pnpm --dir frontend install",
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:server": "pnpm --dir server dev",
+    "dev:frontend": "pnpm --dir frontend dev"
+  }
+}

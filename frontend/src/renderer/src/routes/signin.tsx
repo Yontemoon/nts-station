@@ -3,6 +3,9 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { ensureSessionLoaded, isSignedIn, useAuth } from '@renderer/stores/auth'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardTitle } from '@renderer/components/ui/card'
+import { Fieldset, FieldsetLabel } from '@renderer/components/ui/fieldset'
+import { Input } from '@renderer/components/ui/input'
+import { Label } from '@renderer/components/ui/label'
 
 type SignInSearch = { redirect?: string }
 
@@ -50,33 +53,35 @@ function SignIn() {
               Sign in with your nts.live account to listen live and see your favourite shows.
             </p>
 
-            <label className="flex flex-col gap-1">
-              <span className="text-sm">Email</span>
-              <input
+            {/* Disabling the fieldset locks every input inside it while the request is in flight. */}
+            <Fieldset legend="Account" disabled={submitting}>
+              <Label htmlFor="signin-email">Email</Label>
+              <Input
+                id="signin-email"
                 type="email"
                 autoComplete="email"
                 autoFocus
                 required
-                className="input w-full"
+                className="w-full"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-sm">Password</span>
-              <input
+              <Label htmlFor="signin-password">Password</Label>
+              <Input
+                id="signin-password"
                 type="password"
                 autoComplete="current-password"
                 required
-                className="input w-full"
+                className="w-full"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-            </label>
+              <FieldsetLabel>Use the same details you sign in to nts.live with.</FieldsetLabel>
+            </Fieldset>
 
             {error && <div className="alert alert-error text-sm">{error}</div>}
 
-            <Button variant="primary" type="submit" loading={submitting}>
+            <Button variant="secondary" type="submit" loading={submitting}>
               Sign in
             </Button>
             <p className="text-xs opacity-50">

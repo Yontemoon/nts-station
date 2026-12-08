@@ -2,13 +2,7 @@ import { usePlayer, isSameTrack, type EpisodeTrack } from '@renderer/stores/play
 import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library'
 import { Download, Pause, Play } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
-
-const STATUS_LABELS = {
-  queued: 'Queued',
-  downloading: 'Downloading',
-  processing: 'Processing',
-  uploading: 'Saving'
-} as const
+import { downloadStage, stageSummary } from '@renderer/lib/download-stage'
 
 type EpisodeActionProps = {
   track: EpisodeTrack
@@ -56,25 +50,37 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
     )
   }
 
-  if (job && ACTIVE_STATUSES.includes(job.status)) {
-    const label = STATUS_LABELS[job.status as keyof typeof STATUS_LABELS]
-    const pct = Math.round(job.progress * 100)
-    const showPct = job.status === 'downloading' || job.status === 'uploading'
+  const stage = job && ACTIVE_STATUSES.includes(job.status) ? downloadStage(job.status) : null
+  if (job && stage) {
+    const StageIcon = stage.icon
+    const summary = stageSummary(stage, job.progress)
+    // Processing has no %, so its ring stays full and pulses rather than
+    // sitting empty, which would look like nothing is happening.
+    const value = stage.hasProgress
+      ? Math.round(job.progress * 100)
+      : job.status === 'processing'
+        ? 100
+        : 0
     return (
       <div
-        className={`radial-progress text-primary ${size === 'xs' ? 'text-[8px]' : 'text-[10px]'}`}
+        className={`radial-progress ${stage.textClass} ${stage.hasProgress ? '' : 'animate-pulse'}`}
         style={
           {
-            '--value': showPct ? pct : 0,
+            '--value': value,
             '--size': size === 'xs' ? '1.5rem' : '2rem',
             '--thickness': '3px'
           } as React.CSSProperties
         }
         role="progressbar"
-        aria-label={`${label} ${showPct ? `${pct}%` : ''}`}
-        title={showPct ? `${label} · ${pct}%` : label}
+        aria-valuenow={stage.hasProgress ? value : undefined}
+        aria-label={summary}
+        title={summary}
       >
-        {showPct ? pct : <span className="loading loading-spinner loading-xs" />}
+        {job.status === 'queued' ? (
+          <span className="loading loading-spinner loading-xs" />
+        ) : (
+          <StageIcon className={size === 'xs' ? 'size-3' : 'size-3.5'} strokeWidth={2.5} />
+        )}
       </div>
     )
   }

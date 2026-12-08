@@ -6,6 +6,7 @@ import { EpisodeAction } from '@renderer/components/episode-action'
 import { Trash2 } from 'lucide-react'
 import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
 import { Button } from '@renderer/components/ui/button'
+import { downloadStage, stageSummary } from '@renderer/lib/download-stage'
 
 export const Route = createFileRoute('/_authed/library')({
   component: Library
@@ -156,28 +157,24 @@ function LibraryRow({ item }: { item: LibraryItem }) {
   )
 }
 
-const JOB_LABELS: Record<DownloadJob['status'], string> = {
-  queued: 'Queued',
-  downloading: 'Downloading',
-  processing: 'Processing',
-  uploading: 'Saving to library',
-  ready: 'Saved',
-  failed: 'Failed'
-}
-
 function JobRow({ job }: { job: DownloadJob }) {
   const download = useLibrary((s) => s.download)
-  const showPct = job.status === 'downloading' || job.status === 'uploading'
+  const stage = downloadStage(job.status)
 
   return (
     <li className="list-row items-center">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{job.title ?? job.episodeAlias}</p>
-        <p className={`truncate text-xs ${job.status === 'failed' ? 'text-error' : 'opacity-60'}`}>
-          {JOB_LABELS[job.status]}
-          {showPct && ` · ${Math.round(job.progress * 100)}%`}
-          {job.error && ` · ${job.error}`}
-        </p>
+        {job.status === 'failed' ? (
+          <p className="truncate text-xs text-error">Failed{job.error && ` · ${job.error}`}</p>
+        ) : (
+          stage && (
+            <p className={`flex items-center gap-1 truncate text-xs ${stage.textClass}`}>
+              <stage.icon className="size-3 shrink-0" strokeWidth={2.5} />
+              {stageSummary(stage, job.progress)}
+            </p>
+          )
+        )}
       </div>
       {job.status === 'failed' ? (
         <Button
@@ -189,8 +186,8 @@ function JobRow({ job }: { job: DownloadJob }) {
         </Button>
       ) : (
         <progress
-          className="progress progress-primary w-32"
-          value={showPct ? job.progress : undefined}
+          className={`progress w-32 ${stage?.progressClass ?? ''}`}
+          value={stage?.hasProgress ? job.progress : undefined}
           max={1}
         />
       )}

@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Heart, Info, Library, LogOut, Radio, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@renderer/stores/auth'
 import { Button } from '@renderer/components/ui/button'
+import { Modal } from '@renderer/components/ui/modal'
 
 type NavItem = { to: '/' | '/favourites' | '/library' | '/about'; label: string; icon: LucideIcon }
 
@@ -43,8 +45,21 @@ export function Sidebar() {
 
 function AccountSection() {
   const { user, signOut } = useAuth()
+  const [confirming, setConfirming] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   if (!user) return null
   const name = user.displayName ?? user.email
+
+  // On success the signed-out layout unmounts the sidebar, so there's nothing to reset.
+  const confirmSignOut = async (): Promise<void> => {
+    setSigningOut(true)
+    try {
+      await signOut()
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
   return (
     <div className="mt-auto flex flex-col gap-2 border-t border-base-300 p-2 md:p-4">
       <span className="truncate text-sm opacity-70 max-md:hidden" title={name}>
@@ -56,12 +71,33 @@ function AccountSection() {
           size="sm"
           className="w-full"
           aria-label="Sign out"
-          onClick={() => void signOut()}
+          onClick={() => setConfirming(true)}
         >
           <LogOut className="size-4 shrink-0" />
           <span className="max-md:hidden">Sign out</span>
         </Button>
       </div>
+
+      <Modal
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title="Sign out?"
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+            <Button variant="error" loading={signingOut} onClick={() => void confirmSignOut()}>
+              Sign out
+            </Button>
+          </>
+        }
+      >
+        <p className="py-4 text-sm">
+          You&apos;re signed in as <span className="font-semibold">{name}</span>. Signing out stops
+          playback, and you&apos;ll need to sign in again to use the app.
+        </p>
+      </Modal>
     </div>
   )
 }

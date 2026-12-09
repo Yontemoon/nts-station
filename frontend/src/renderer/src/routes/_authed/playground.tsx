@@ -7,6 +7,7 @@ import { Fab } from '@renderer/components/ui/fab'
 import { Fieldset, FieldsetLabel, FieldsetLegend } from '@renderer/components/ui/fieldset'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
+import { Loader } from '@renderer/components/ui/loader'
 import { Modal } from '@renderer/components/ui/modal'
 import { Range } from '@renderer/components/ui/range'
 import { Tooltip } from '@renderer/components/ui/tooltip'
@@ -64,6 +65,15 @@ const TOOLTIP_VARIANTS: Prop<typeof Tooltip, 'variant'>[] = [
   'error'
 ]
 const TOOLTIP_POSITIONS: Prop<typeof Tooltip, 'position'>[] = ['top', 'bottom', 'left', 'right']
+const LOADER_SIZES: Prop<typeof Loader, 'size'>[] = ['xs', 'sm', 'md', 'lg', 'xl']
+const LOADER_VARIANTS: Prop<typeof Loader, 'variant'>[] = [
+  'default',
+  'primary',
+  'secondary',
+  'accent',
+  'neutral',
+  'error'
+]
 const MODAL_POSITIONS: Prop<typeof Modal, 'position'>[] = [
   'top',
   'middle',
@@ -232,6 +242,25 @@ function Playground() {
           <FabDemo label="single" />
           <FabDemo label="speed dial" actions={3} />
           <FabDemo label="flower" actions={3} flower />
+        </Row>
+      </Section>
+
+      <Section title="Loader">
+        <Row label="size">
+          {LOADER_SIZES.map((s) => (
+            <div key={s} className="flex flex-col items-center gap-1 text-xs">
+              <Loader size={s} />
+              {s}
+            </div>
+          ))}
+        </Row>
+        <Row label="variant">
+          {LOADER_VARIANTS.map((v) => (
+            <div key={v} className="flex flex-col items-center gap-1 text-xs">
+              <Loader variant={v} size="lg" />
+              {v}
+            </div>
+          ))}
         </Row>
       </Section>
 

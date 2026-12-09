@@ -1,8 +1,14 @@
-import { app, shell, BrowserWindow } from 'electron'
+import { app, shell, BrowserWindow, nativeTheme } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { FULL_MIN_SIZE, registerWindowIpc, revealWindow } from './window'
+import {
+  FULL_MIN_SIZE,
+  registerWindowIpc,
+  revealWindow,
+  THEME_COLORS,
+  TITLE_BAR_HEIGHT
+} from './window'
 import { createTray } from './tray'
 import { registerNtsIpc } from './nts/ipc'
 import { registerLibraryIpc } from './library/ipc'
@@ -13,6 +19,10 @@ let mainWindow: BrowserWindow | null = null
 let isQuitting = false
 
 function createWindow(): void {
+  // The app only has a dark theme; this keeps native UI (window frame, context
+  // menus, scrollbars) dark even when the OS is in light mode.
+  nativeTheme.themeSource = 'dark'
+
   const win = new BrowserWindow({
     width: 1000,
     height: 720,
@@ -21,6 +31,20 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     title: 'NTS Station',
+    // Painted before the renderer loads, so there's no white flash on open.
+    backgroundColor: THEME_COLORS.base100,
+    // The app draws its own title strip (<TitleBar />); the OS window controls sit on top of it.
+    titleBarStyle: 'hidden',
+    ...(process.platform === 'darwin'
+      ? // Centres the traffic lights vertically in the 40px strip.
+        { trafficLightPosition: { x: 16, y: 13 } }
+      : {
+          titleBarOverlay: {
+            color: THEME_COLORS.base100,
+            symbolColor: THEME_COLORS.baseContent,
+            height: TITLE_BAR_HEIGHT
+          }
+        }),
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

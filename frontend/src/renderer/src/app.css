@@ -4,3 +4,13 @@
   themes: dracula --default;
   logs: true;
 }
+
+/* The window has no native title bar, so Electron only lets the user drag it by
+   areas that opt in. Controls inside a drag area must opt back out to stay clickable. */
+@utility app-drag {
+  -webkit-app-region: drag;
+}
+
+@utility app-no-drag {
+  -webkit-app-region: no-drag;
+}

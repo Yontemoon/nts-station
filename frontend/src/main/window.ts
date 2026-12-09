@@ -7,6 +7,33 @@ const MINI_SIZE = { width: 380, height: 96 }
 const FULL_MIN_SIZE = { width: 640, height: 520 }
 const SCREEN_MARGIN = 16
 
+// Electron can't read CSS variables, so these are hex copies of the dracula
+// daisyUI theme set in renderer/src/app.css. Update both if the theme changes.
+export const THEME_COLORS = {
+  base100: '#282a36',
+  baseContent: '#f8f8f3'
+}
+
+// Keep in sync with <TitleBar /> (h-10) in renderer/src/components/title-bar.tsx.
+export const TITLE_BAR_HEIGHT = 40
+// The mini layout has no title strip, so the Windows/Linux overlay buttons are
+// shrunk to sit above its vertically centred controls.
+const MINI_TITLE_BAR_HEIGHT = 28
+const isMac = process.platform === 'darwin'
+
+function setTitleBarControls(win: BrowserWindow, next: WindowMode): void {
+  if (isMac) {
+    // Mini mode is a borderless widget; the traffic lights would cover its artwork.
+    win.setWindowButtonVisibility(next === 'full')
+  } else {
+    win.setTitleBarOverlay({
+      color: THEME_COLORS.base100,
+      symbolColor: THEME_COLORS.baseContent,
+      height: next === 'full' ? TITLE_BAR_HEIGHT : MINI_TITLE_BAR_HEIGHT
+    })
+  }
+}
+
 let mode: WindowMode = 'full'
 let fullBounds: Rectangle | null = null
 
@@ -39,6 +66,7 @@ export async function setWindowMode(win: BrowserWindow, next: WindowMode): Promi
 
     // Tell the renderer first so it swaps to the compact layout before shrinking.
     broadcast(win, next)
+    setTitleBarControls(win, next)
 
     win.setFullScreenable(false)
     win.setMaximizable(false)
@@ -60,6 +88,7 @@ export async function setWindowMode(win: BrowserWindow, next: WindowMode): Promi
     win.setFullScreenable(true)
     if (fullBounds) win.setBounds(fullBounds)
     win.setMinimumSize(FULL_MIN_SIZE.width, FULL_MIN_SIZE.height)
+    setTitleBarControls(win, next)
     broadcast(win, next)
   }
 

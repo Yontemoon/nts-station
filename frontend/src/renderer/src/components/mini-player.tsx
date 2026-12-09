@@ -16,7 +16,8 @@ export function MiniPlayer() {
   const isLive = now?.isLive ?? true
 
   return (
-    <div className="relative flex h-screen items-center gap-3 overflow-hidden bg-base-200 p-3 select-none">
+    // With no title bar, the whole mini window is the drag handle; its buttons opt out to stay clickable.
+    <div className="app-drag relative flex h-screen items-center gap-3 overflow-hidden bg-base-200 p-3 select-none [&_button]:app-no-drag">
       {now?.artwork ? (
         <img src={now.artwork} alt="" className="size-[72px] shrink-0 rounded object-cover" />
       ) : (

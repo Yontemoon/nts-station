@@ -8,6 +8,7 @@ import { startWindowSync, useWindow } from '@renderer/stores/window'
 import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
 import { useAuth } from '@renderer/stores/auth'
 import { Sidebar } from '@renderer/components/sidebar'
+import { TitleBar } from '@renderer/components/title-bar'
 import { Blocks } from 'lucide-react'
 import { Fab } from '@renderer/components/ui/fab'
 import { Tooltip } from '@renderer/components/ui/tooltip'
@@ -27,7 +28,15 @@ const RootLayout = () => {
     if (authStatus === 'signed-out' && mode === 'mini') useWindow.getState().setMode('full')
   }, [authStatus, mode])
 
-  if (!signedIn) return <Outlet />
+  if (!signedIn) {
+    return (
+      <>
+        {/* Fixed so the centred sign-in card isn't pushed down by the strip. */}
+        <TitleBar className="fixed inset-x-0 top-0" />
+        <Outlet />
+      </>
+    )
+  }
 
   // Audio lives outside React, so swapping layouts never interrupts playback.
   if (mode === 'mini') return <MiniPlayer />
@@ -38,11 +47,20 @@ const RootLayout = () => {
         <Sidebar />
         {/* pb-24 keeps content clear of the fixed player bar */}
         <main className="min-w-0 flex-1 pb-24">
+          {/* Sticky and opaque so scrolled content never shows behind the window controls. */}
+          <TitleBar className="sticky top-0 z-20 bg-base-100" />
           <Outlet />
         </main>
       </div>
       <PlayerBar />
-      {import.meta.env.DEV && <TanStackRouterDevtools position="top-right" />}
+      {import.meta.env.DEV && (
+        <TanStackRouterDevtools
+          position="top-right"
+          // Its default spot is inside the draggable title strip (and under the
+          // Windows/Linux window buttons), where it can't be clicked.
+          toggleButtonProps={{ style: { top: '3rem' } }}
+        />
+      )}
       {import.meta.env.DEV && (
         // bottom-24 lifts it above the fixed player bar, which it would otherwise cover.
         <Fab className="bottom-24">

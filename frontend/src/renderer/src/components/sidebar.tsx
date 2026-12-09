@@ -4,6 +4,7 @@ import { Heart, Info, Library, LogOut, Radio, type LucideIcon } from 'lucide-rea
 import { useAuth } from '@renderer/stores/auth'
 import { Button } from '@renderer/components/ui/button'
 import { Modal } from '@renderer/components/ui/modal'
+import { TitleBar } from '@renderer/components/title-bar'
 
 type NavItem = { to: '/' | '/favourites' | '/library' | '/about'; label: string; icon: LucideIcon }
 
@@ -23,6 +24,8 @@ export function Sidebar() {
     // pb-20 matches the fixed player bar's height so the account section stays above it.
     // z-10 lifts the sticky stacking context so collapsed tooltips draw over the page.
     <aside className="sticky top-0 z-10 flex h-screen w-16 shrink-0 flex-col border-r border-base-300 bg-base-200 pb-20 md:w-56">
+      {/* The macOS traffic lights sit in this part of the strip. */}
+      <TitleBar />
       <ul className="menu w-full gap-1 p-2">
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <li key={to} className={COLLAPSED_TOOLTIP} data-tip={label}>

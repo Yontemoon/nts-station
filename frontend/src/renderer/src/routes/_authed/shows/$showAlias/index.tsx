@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
   fetchEpisodes,
@@ -12,6 +12,7 @@ import type { EpisodeTrack } from '@renderer/stores/player'
 import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Button } from '@renderer/components/ui/button'
+import { Loader } from '@renderer/components/ui/loader'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias/')({
   loader: async ({ params, abortController }) => {
@@ -120,8 +121,13 @@ function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const hasMore = episodes.length < firstPage.total
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  // A ref, not state, so two observer callbacks in the same tick can't both start a fetch.
+  const fetchingRef = useRef(false)
 
   const loadMore = async (): Promise<void> => {
+    if (fetchingRef.current) return
+    fetchingRef.current = true
     setLoadingMore(true)
     setError(null)
     try {
@@ -130,9 +136,27 @@ function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
+      fetchingRef.current = false
       setLoadingMore(false)
     }
   }
+
+  // Re-observing after each page makes the observer report again, so a page that
+  // doesn't fill the screen keeps loading until it does. Stops on error so a failing
+  // request isn't retried in a loop; the Retry button takes over.
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel || !hasMore || error) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) void loadMore()
+      },
+      { rootMargin: '600px 0px' }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadMore only reads state these deps cover
+  }, [episodes.length, hasMore, error])
 
   if (episodes.length === 0) return <p className="opacity-70">No episodes yet.</p>
 
@@ -153,13 +177,18 @@ function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
         ))}
       </ul>
 
-      {error && <div className="alert alert-error mt-4 text-sm">{error}</div>}
+      {error && (
+        <div className="alert alert-error mt-4 text-sm">
+          <span>{error}</span>
+          <Button size="sm" onClick={() => void loadMore()} loading={loadingMore}>
+            Retry
+          </Button>
+        </div>
+      )}
 
       {hasMore && (
-        <div className="mt-4 flex justify-center">
-          <Button size="sm" onClick={() => void loadMore()} loading={loadingMore}>
-            Load more
-          </Button>
+        <div ref={sentinelRef} className="mt-4 flex h-10 justify-center">
+          {loadingMore && !error && <Loader />}
         </div>
       )}
     </section>

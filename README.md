@@ -8,7 +8,7 @@ A personal desktop player for [NTS Radio](https://www.nts.live). It plays both l
 
 - **Live radio:** plays NTS 1 and NTS 2, with now-playing info that refreshes every minute.
 - **Favourites:** sign in with your NTS account to see the shows you follow and their latest episodes.
-- **Show pages:** every episode of a show, loaded in pages with a "Load more" button.
+- **Show pages:** every episode of a show, loaded page by page as you scroll.
 - **Episode pages:** episode details and its tracklist. While the episode is playing, clicking a track's time jumps to it.
 - **Library:** download any episode to your own S3 bucket and play it with seeking.
 - **Auto-download:** subscribe to a show and the server saves each new episode as it comes out.

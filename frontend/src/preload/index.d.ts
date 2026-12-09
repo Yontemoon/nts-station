@@ -75,6 +75,19 @@ export type DownloadJob = {
   updatedAt: string
 }
 
+export type TracklistTrack = {
+  id: string
+  artist: string
+  title: string
+  /** Seconds into the episode. */
+  offset: number | null
+  duration: number | null
+  /** NTS guessed the timing rather than matching the audio. */
+  estimated: boolean
+  isrc: string | null
+  deezerTrackId: number | null
+}
+
 export type EpisodeStreamUrl = {
   url: string
   expiresAt: string
@@ -102,6 +115,7 @@ export type Api = {
   }
   shows: {
     getFavourites: () => Promise<Result<FavouriteShow[]>>
+    getTracklist: (showAlias: string, episodeAlias: string) => Promise<Result<TracklistTrack[]>>
   }
   /** Episodes saved to S3 by the download server. */
   library: {

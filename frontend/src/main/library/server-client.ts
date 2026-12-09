@@ -1,4 +1,9 @@
-import type { DownloadJob, EpisodeStreamUrl, LibraryItem } from '../../preload/index.d'
+import type {
+  DownloadJob,
+  EpisodeStreamUrl,
+  LibraryItem,
+  TracklistTrack
+} from '../../preload/index.d'
 
 const SERVER_URL = import.meta.env.MAIN_VITE_SERVER_URL ?? 'http://localhost:3000'
 const API_KEY = import.meta.env.MAIN_VITE_SERVER_API_KEY
@@ -57,4 +62,12 @@ export async function setSubscription(showAlias: string, subscribed: boolean): P
     method: subscribed ? 'PUT' : 'DELETE'
   })
   return shows
+}
+
+export async function getTracklist(
+  showAlias: string,
+  episodeAlias: string
+): Promise<TracklistTrack[]> {
+  const path = `/shows/${segment(showAlias)}/episodes/${segment(episodeAlias)}/tracklist`
+  return (await request<{ tracks: TracklistTrack[] }>(path)).tracks
 }

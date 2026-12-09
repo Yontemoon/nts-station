@@ -27,7 +27,8 @@ const api: Api = {
     signOut: () => ipcRenderer.invoke('auth:sign-out')
   },
   shows: {
-    getFavourites: () => ipcRenderer.invoke('shows:get-favourites')
+    getFavourites: () => ipcRenderer.invoke('shows:get-favourites'),
+    getTracklist: (show, episode) => ipcRenderer.invoke('shows:get-tracklist', show, episode)
   },
   library: {
     list: () => ipcRenderer.invoke('library:list'),

@@ -3,6 +3,7 @@ import { wrap } from '../nts/ipc'
 import {
   deleteEpisode,
   getEpisodeUrl,
+  getTracklist,
   listDownloads,
   listLibrary,
   listSubscriptions,
@@ -26,6 +27,9 @@ export function registerLibraryIpc(): void {
   ipcMain.handle('downloads:list', () => wrap(listDownloads))
   ipcMain.handle('downloads:start', (_e, show: unknown, episode: unknown) =>
     wrap(() => startDownload(str(show), str(episode)))
+  )
+  ipcMain.handle('shows:get-tracklist', (_e, show: unknown, episode: unknown) =>
+    wrap(() => getTracklist(str(show), str(episode)))
   )
   ipcMain.handle('subscriptions:list', () => wrap(listSubscriptions))
   ipcMain.handle('subscriptions:set', (_e, show: unknown, subscribed: unknown) =>

@@ -6,7 +6,9 @@ import {
   formatBroadcastDate,
   SOURCE_LABELS
 } from '@renderer/lib/nts-shows'
-import type { EpisodeTrack } from '@renderer/stores/player'
+import { isSameTrack, usePlayer, type EpisodeTrack } from '@renderer/stores/player'
+import { formatClock } from '@renderer/hooks/use-now-playing'
+import type { TracklistTrack } from '../../../../../../../preload/index.d'
 import { ensureLibraryLoaded } from '@renderer/stores/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Button } from '@renderer/components/ui/button'
@@ -14,18 +16,20 @@ import { Button } from '@renderer/components/ui/button'
 export const Route = createFileRoute('/_authed/shows/$showAlias/episode/$episodeAlias')({
   loader: async ({ params, abortController }) => {
     // The episode payload has no show name, which the back link and player subtitle need.
-    const [show, episode] = await Promise.all([
+    const [show, episode, tracklist] = await Promise.all([
       fetchShow(params.showAlias, abortController.signal),
-      fetchEpisode(params.showAlias, params.episodeAlias, abortController.signal)
+      fetchEpisode(params.showAlias, params.episodeAlias, abortController.signal),
+      window.api.shows.getTracklist(params.showAlias, params.episodeAlias)
     ])
-    return { show, episode }
+    // A missing tracklist shouldn't take the whole page down with it.
+    return { show, episode, tracklist }
   },
   errorComponent: EpisodeError,
   component: EpisodePage
 })
 
 function EpisodePage() {
-  const { show, episode } = Route.useLoaderData()
+  const { show, episode, tracklist } = Route.useLoaderData()
 
   // EpisodeAction reads download state from the library store.
   useEffect(() => {
@@ -98,7 +102,76 @@ function EpisodePage() {
           {episode.description}
         </p>
       )}
+
+      <Tracklist episode={track} result={tracklist} />
     </div>
+  )
+}
+
+function Tracklist({
+  episode,
+  result
+}: {
+  episode: EpisodeTrack
+  result: Awaited<ReturnType<typeof window.api.shows.getTracklist>>
+}) {
+  const source = usePlayer((s) => s.source)
+  const seek = usePlayer((s) => s.seek)
+  // Timestamps can only jump within the episode that's already loaded in the player.
+  const isPlaying = source?.kind === 'episode' && isSameTrack(source.track, episode)
+
+  return (
+    <section className="mt-8 max-w-2xl">
+      <h2 className="mb-2 text-lg font-semibold">Tracklist</h2>
+      {!result.ok ? (
+        <p className="text-sm opacity-60">Couldn&apos;t load the tracklist: {result.error}</p>
+      ) : result.data.length === 0 ? (
+        <p className="text-sm opacity-60">No tracklist for this episode.</p>
+      ) : (
+        <ol className="list rounded-box bg-base-200">
+          {result.data.map((t) => (
+            <li key={t.id} className="list-row items-center py-2">
+              <TrackTime track={t} onSeek={isPlaying ? seek : undefined} />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium">{t.title}</div>
+                <div className="truncate text-xs opacity-60">{t.artist}</div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+function TrackTime({
+  track,
+  onSeek
+}: {
+  track: TracklistTrack
+  onSeek?: (seconds: number) => void
+}) {
+  if (track.offset === null) return <span className="w-14" />
+  const offset = track.offset
+  const label = `${track.estimated ? '~' : ''}${formatClock(offset)}`
+  const title = track.estimated ? 'Approximate time' : undefined
+
+  if (!onSeek) {
+    return (
+      <span className="w-14 text-xs tabular-nums opacity-60" title={title}>
+        {label}
+      </span>
+    )
+  }
+  return (
+    <button
+      type="button"
+      className="link link-hover w-14 text-left text-xs tabular-nums opacity-80"
+      onClick={() => onSeek(offset)}
+      title={title ?? 'Jump to this track'}
+    >
+      {label}
+    </button>
   )
 }
 

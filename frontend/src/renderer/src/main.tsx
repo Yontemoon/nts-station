@@ -3,10 +3,11 @@ import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import './app.css'
 import { useAuth } from './stores/auth'
+import { PageLoader } from './components/page-loader'
 
 import { routeTree } from './routeTree.gen'
 
-const router = createRouter({ routeTree })
+const router = createRouter({ routeTree, defaultPendingComponent: PageLoader })
 
 // Re-run route guards whenever auth changes, so signing out (or the session
 // expiring) immediately bounces protected pages to /signin.

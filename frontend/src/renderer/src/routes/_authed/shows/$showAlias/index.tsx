@@ -21,7 +21,6 @@ export const Route = createFileRoute('/_authed/shows/$showAlias/')({
     ])
     return { show, firstPage }
   },
-  pendingComponent: PageSpinner,
   errorComponent: ShowError,
   component: ShowPage
 })
@@ -233,14 +232,6 @@ function ShowError({ error }: ErrorComponentProps) {
           Retry
         </Button>
       </div>
-    </div>
-  )
-}
-
-function PageSpinner() {
-  return (
-    <div className="flex justify-center p-10">
-      <span className="loading loading-spinner loading-lg" />
     </div>
   )
 }

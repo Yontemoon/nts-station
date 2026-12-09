@@ -26,7 +26,6 @@ export const Route = createFileRoute('/_authed/favourites')({
     }
     throw new Error(res.error)
   },
-  pendingComponent: PageSpinner,
   errorComponent: FavouritesError,
   component: Favourites
 })
@@ -160,14 +159,6 @@ function ShowCard({ show }: { show: FavouriteShow }) {
           Auto-download
         </label>
       </div>
-    </div>
-  )
-}
-
-function PageSpinner() {
-  return (
-    <div className="flex justify-center p-10">
-      <span className="loading loading-spinner loading-lg" />
     </div>
   )
 }

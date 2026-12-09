@@ -7,6 +7,7 @@ import { Trash2 } from 'lucide-react'
 import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
 import { Button } from '@renderer/components/ui/button'
 import { downloadStage, stageSummary } from '@renderer/lib/download-stage'
+import { PageLoader } from '@renderer/components/page-loader'
 
 export const Route = createFileRoute('/_authed/library')({
   component: Library
@@ -68,9 +69,7 @@ function Library() {
       )}
 
       {!loaded ? (
-        <div className="flex justify-center p-10">
-          <span className="loading loading-spinner loading-lg" />
-        </div>
+        <PageLoader />
       ) : items.length === 0 ? (
         <p className="opacity-70">
           Nothing saved yet. Download episodes from a show page, or turn on auto-download for a

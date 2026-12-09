@@ -50,6 +50,7 @@ type TPlayerStore = {
   stop: () => void
   toggle: () => Promise<void>
   seek: (seconds: number) => void
+  seekBy: (delta: number) => void
   setVolume: (volume: number) => void
   toggleMute: () => void
 }
@@ -210,6 +211,8 @@ const usePlayer = create<TPlayerStore>()(
         audio.currentTime = t
         set({ currentTime: t })
       },
+
+      seekBy: (delta) => get().seek(get().currentTime + delta),
 
       setVolume: (volume) => {
         const v = Math.min(1, Math.max(0, volume))

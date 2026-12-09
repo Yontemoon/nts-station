@@ -19,11 +19,6 @@ function otherChannel(): '1' | '2' {
   return current === '1' ? '2' : '1'
 }
 
-function seekBy(delta: number): void {
-  const { seek, currentTime } = usePlayer.getState()
-  seek(currentTime + delta)
-}
-
 function isEpisode(): boolean {
   return usePlayer.getState().source?.kind === 'episode'
 }
@@ -47,11 +42,11 @@ function useMediaSession(): void {
     ms.setActionHandler('previoustrack', () => void play(otherChannel()))
     ms.setActionHandler(
       'seekforward',
-      (d) => isEpisode() && seekBy(d.seekOffset ?? SEEK_STEP_SECONDS)
+      (d) => isEpisode() && usePlayer.getState().seekBy(d.seekOffset ?? SEEK_STEP_SECONDS)
     )
     ms.setActionHandler(
       'seekbackward',
-      (d) => isEpisode() && seekBy(-(d.seekOffset ?? SEEK_STEP_SECONDS))
+      (d) => isEpisode() && usePlayer.getState().seekBy(-(d.seekOffset ?? SEEK_STEP_SECONDS))
     )
     ms.setActionHandler('seekto', (d) => d.seekTime != null && seek(d.seekTime))
   }, [])
@@ -141,7 +136,7 @@ function useShortcuts(): void {
         void usePlayer.getState().play(e.key)
       } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && isEpisode()) {
         e.preventDefault()
-        seekBy(e.key === 'ArrowRight' ? SEEK_STEP_SECONDS : -SEEK_STEP_SECONDS)
+        usePlayer.getState().seekBy(e.key === 'ArrowRight' ? SEEK_STEP_SECONDS : -SEEK_STEP_SECONDS)
       }
     }
     window.addEventListener('keydown', onKey)

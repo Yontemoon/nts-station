@@ -7,6 +7,8 @@ import {
   Pause,
   PictureInPicture2,
   Play,
+  RotateCcw,
+  RotateCw,
   Square,
   Volume2,
   VolumeX
@@ -48,14 +50,18 @@ export function PlayerBar() {
       </div>
 
       <div className="flex w-full max-w-md flex-col items-center gap-1">
-        <Button
-          variant="primary"
-          shape="circle"
-          onClick={() => void toggle()}
-          aria-label={actionLabel(status, now?.isLive ?? true)}
-        >
-          <ToggleIcon status={status} isLive={now?.isLive ?? true} />
-        </Button>
+        <div className="flex items-center gap-2">
+          {now && !now.isLive && <SkipButton seconds={-SKIP_SECONDS} />}
+          <Button
+            variant="primary"
+            shape="circle"
+            onClick={() => void toggle()}
+            aria-label={actionLabel(status, now?.isLive ?? true)}
+          >
+            <ToggleIcon status={status} isLive={now?.isLive ?? true} />
+          </Button>
+          {now && !now.isLive && <SkipButton seconds={SKIP_SECONDS} />}
+        </div>
         {now && !now.isLive && <SeekBar />}
       </div>
 
@@ -102,6 +108,31 @@ export function PlayerBar() {
         </Button>
       </div>
     </div>
+  )
+}
+
+const SKIP_SECONDS = 30
+
+function SkipButton({ seconds }: { seconds: number }) {
+  const duration = usePlayer((s) => s.duration)
+  const seekBy = usePlayer((s) => s.seekBy)
+  const label = `${seconds < 0 ? 'Back' : 'Forward'} ${Math.abs(seconds)} seconds`
+  const Icon = seconds < 0 ? RotateCcw : RotateCw
+
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      shape="circle"
+      onClick={() => seekBy(seconds)}
+      disabled={!duration}
+      aria-label={label}
+      title={label}
+      className="relative"
+    >
+      <Icon className="size-6" />
+      <span className="absolute text-[0.55rem] font-semibold">{Math.abs(seconds)}</span>
+    </Button>
   )
 }
 

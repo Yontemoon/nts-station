@@ -49,3 +49,53 @@ export async function fetchLatestEpisodes(showAlias: string, limit = 1): Promise
   )
   return data?.results.map(toEpisode) ?? []
 }
+
+type ApiTrack = {
+  uid: string
+  artist: string
+  title: string
+  offset: number | null
+  duration: number | null
+  offset_estimate: number | null
+  duration_estimate: number | null
+  isrc_id: string | null
+  deezer_track_id: number | null
+}
+
+export type NtsTrack = {
+  id: string
+  artist: string
+  title: string
+  // Seconds into the episode. NTS only estimates some tracks, so the caller
+  // can show those as approximate.
+  offset: number | null
+  duration: number | null
+  estimated: boolean
+  isrc: string | null
+  deezerTrackId: number | null
+}
+
+function toTrack(t: ApiTrack): NtsTrack {
+  return {
+    id: t.uid,
+    artist: t.artist,
+    title: t.title,
+    offset: t.offset ?? t.offset_estimate,
+    duration: t.duration ?? t.duration_estimate,
+    estimated: t.offset === null && t.offset_estimate !== null,
+    isrc: t.isrc_id,
+    deezerTrackId: t.deezer_track_id,
+  }
+}
+
+// NTS answers an unknown episode with an empty tracklist rather than a 404, so
+// [] can mean either.
+export async function fetchTracklist(
+  showAlias: string,
+  episodeAlias: string,
+): Promise<NtsTrack[] | null> {
+  const data = await getJson<{ results: ApiTrack[] }>(
+    `/shows/${showAlias}/episodes/${episodeAlias}/tracklist`,
+  )
+  return data ? data.results.map(toTrack) : null
+}

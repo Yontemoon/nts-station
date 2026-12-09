@@ -9,6 +9,7 @@ A personal desktop player for [NTS Radio](https://www.nts.live). It plays both l
 - **Live radio:** plays NTS 1 and NTS 2, with now-playing info that refreshes every minute.
 - **Favourites:** sign in with your NTS account to see the shows you follow and their latest episodes.
 - **Show pages:** every episode of a show, loaded in pages with a "Load more" button.
+- **Episode pages:** episode details and its tracklist. While the episode is playing, clicking a track's time jumps to it.
 - **Library:** download any episode to your own S3 bucket and play it with seeking.
 - **Auto-download:** subscribe to a show and the server saves each new episode as it comes out.
 - **Desktop integration:**
@@ -87,8 +88,11 @@ Every route except `/health` needs an `x-api-key` header.
 | `GET` | `/library` | Saved episodes, newest first |
 | `GET` | `/library/:show/:episode/url` | Presigned stream URL and `expiresAt` |
 | `DELETE` | `/library/:show/:episode` | Remove a saved episode |
+| `GET` | `/shows/:show/episodes/:episode/tracklist` | The episode's tracklist from NTS (see below) |
 | `GET` | `/subscriptions` | Shows set to auto-download |
 | `PUT` / `DELETE` | `/subscriptions/:show` | Turn auto-download on or off for a show |
+
+The tracklist endpoint returns `{ tracks }`. Each track has `id`, `artist`, `title`, `offset` and `duration` (in seconds, `null` if unknown), `estimated` (`true` when NTS only guessed the timing), `isrc` and `deezerTrackId`. NTS answers an unknown episode with an empty tracklist rather than a 404, so `[]` means either no tracklist or no such episode.
 
 ## Getting started
 
@@ -162,7 +166,7 @@ nts-station/
 │       ├── class/         Download queue, subscription scheduler
 │       ├── lib/           S3, NTS lookups, yt-dlp/ffmpeg
 │       ├── middleware/    API key check
-│       └── routes/        downloads, library, subscriptions
+│       └── routes/        downloads, library, shows, subscriptions
 ├── package.json           Root scripts: install:all, dev
 └── CLAUDE.md              Coding conventions
 ```

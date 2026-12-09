@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Heart, Plus } from 'lucide-react'
+import { Avatar, AvatarGroup } from '@renderer/components/ui/avatar'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardActions, CardTitle } from '@renderer/components/ui/card'
 import { Fab } from '@renderer/components/ui/fab'
@@ -23,6 +24,16 @@ export const Route = createFileRoute('/_authed/playground')({
 type Prop<C extends (props: never) => ReactNode, K extends keyof Parameters<C>[0]> = NonNullable<
   Parameters<C>[0][K]
 >
+
+const AVATAR_SIZES: Prop<typeof Avatar, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const AVATAR_SHAPES: Prop<typeof Avatar, 'shape'>[] = ['circle', 'rounded', 'square']
+const AVATAR_STATUSES: Prop<typeof Avatar, 'status'>[] = ['none', 'online', 'offline']
+// Inline so the playground needs no network to show an image avatar.
+const AVATAR_IMAGE =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#bd93f9"/><stop offset="1" stop-color="#ff79c6"/></linearGradient></defs><rect width="1" height="1" fill="url(#g)"/></svg>'
+  )
 
 const BUTTON_VARIANTS: Prop<typeof Button, 'variant'>[] = [
   'default',
@@ -91,6 +102,45 @@ function Playground() {
           Every component in components/ui, in each variant and size. Dev builds only.
         </p>
       </header>
+
+      <Section title="Avatar">
+        <Row label="size">
+          {AVATAR_SIZES.map((s) => (
+            <div key={s} className="flex flex-col items-center gap-1 text-xs">
+              <Avatar src={AVATAR_IMAGE} size={s} />
+              {s}
+            </div>
+          ))}
+        </Row>
+        <Row label="shape">
+          {AVATAR_SHAPES.map((s) => (
+            <div key={s} className="flex flex-col items-center gap-1 text-xs">
+              <Avatar src={AVATAR_IMAGE} shape={s} />
+              {s}
+            </div>
+          ))}
+        </Row>
+        <Row label="status">
+          {AVATAR_STATUSES.map((s) => (
+            <div key={s} className="flex flex-col items-center gap-1 text-xs">
+              <Avatar src={AVATAR_IMAGE} status={s} />
+              {s}
+            </div>
+          ))}
+        </Row>
+        <Row label="placeholder">
+          {AVATAR_SIZES.map((s) => (
+            <Avatar key={s} placeholder="AB" size={s} />
+          ))}
+        </Row>
+        <Row label="group">
+          <AvatarGroup>
+            <Avatar src={AVATAR_IMAGE} size="sm" />
+            <Avatar src={AVATAR_IMAGE} size="sm" />
+            <Avatar placeholder="+3" size="sm" />
+          </AvatarGroup>
+        </Row>
+      </Section>
 
       <Section title="Button">
         <Row label="variant">

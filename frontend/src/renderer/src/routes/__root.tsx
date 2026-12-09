@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { PlayerBar } from '@renderer/components/player-bar'
 import { MiniPlayer } from '@renderer/components/mini-player'
@@ -8,6 +8,8 @@ import { startWindowSync, useWindow } from '@renderer/stores/window'
 import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
 import { useAuth } from '@renderer/stores/auth'
 import { Sidebar } from '@renderer/components/sidebar'
+import { Blocks } from 'lucide-react'
+import { Tooltip } from '@renderer/components/ui/tooltip'
 
 const RootLayout = () => {
   useEffect(() => startLivePolling(), [])
@@ -40,6 +42,20 @@ const RootLayout = () => {
       </div>
       <PlayerBar />
       {import.meta.env.DEV && <TanStackRouterDevtools position="top-right" />}
+      {import.meta.env.DEV && (
+        // bottom-24 lifts it above the fixed player bar, which it would otherwise cover.
+        <div className="fab bottom-24">
+          <Tooltip tip="UI playground · dev builds only" position="left">
+            <Link
+              to="/playground"
+              className="btn btn-lg btn-circle btn-primary"
+              aria-label="UI playground (dev builds only)"
+            >
+              <Blocks className="size-6" />
+            </Link>
+          </Tooltip>
+        </div>
+      )}
     </>
   )
 }

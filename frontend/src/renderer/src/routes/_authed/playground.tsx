@@ -1,0 +1,253 @@
+import { useState, type ReactNode } from 'react'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { Heart } from 'lucide-react'
+import { Button } from '@renderer/components/ui/button'
+import { Card, CardActions, CardTitle } from '@renderer/components/ui/card'
+import { Fieldset, FieldsetLabel, FieldsetLegend } from '@renderer/components/ui/fieldset'
+import { Input } from '@renderer/components/ui/input'
+import { Label } from '@renderer/components/ui/label'
+import { Range } from '@renderer/components/ui/range'
+import { Tooltip } from '@renderer/components/ui/tooltip'
+
+// File-based routing always registers this route, so production builds bounce away from it.
+export const Route = createFileRoute('/_authed/playground')({
+  beforeLoad: () => {
+    if (!import.meta.env.DEV) throw redirect({ to: '/' })
+  },
+  component: Playground
+})
+
+type Prop<C extends (props: never) => ReactNode, K extends keyof Parameters<C>[0]> = NonNullable<
+  Parameters<C>[0][K]
+>
+
+const BUTTON_VARIANTS: Prop<typeof Button, 'variant'>[] = [
+  'default',
+  'primary',
+  'secondary',
+  'accent',
+  'neutral',
+  'ghost',
+  'link',
+  'outline',
+  'error'
+]
+const BUTTON_SIZES: Prop<typeof Button, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const CARD_SIZES: Prop<typeof Card, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const INPUT_VARIANTS: Prop<typeof Input, 'variant'>[] = [
+  'default',
+  'primary',
+  'secondary',
+  'accent',
+  'neutral',
+  'ghost',
+  'error'
+]
+const INPUT_SIZES: Prop<typeof Input, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const RANGE_VARIANTS: Prop<typeof Range, 'variant'>[] = [
+  'default',
+  'primary',
+  'secondary',
+  'accent',
+  'neutral',
+  'error'
+]
+const RANGE_SIZES: Prop<typeof Range, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const TOOLTIP_VARIANTS: Prop<typeof Tooltip, 'variant'>[] = [
+  'default',
+  'primary',
+  'secondary',
+  'accent',
+  'neutral',
+  'error'
+]
+const TOOLTIP_POSITIONS: Prop<typeof Tooltip, 'position'>[] = ['top', 'bottom', 'left', 'right']
+
+function Playground() {
+  return (
+    <div className="flex flex-col gap-10 p-6">
+      <header>
+        <h1 className="text-2xl font-bold">UI playground</h1>
+        <p className="text-sm opacity-70">
+          Every component in components/ui, in each variant and size. Dev builds only.
+        </p>
+      </header>
+
+      <Section title="Button">
+        <Row label="variant">
+          {BUTTON_VARIANTS.map((v) => (
+            <Button key={v} variant={v}>
+              {v}
+            </Button>
+          ))}
+        </Row>
+        <Row label="size">
+          {BUTTON_SIZES.map((s) => (
+            <Button key={s} variant="primary" size={s}>
+              {s}
+            </Button>
+          ))}
+        </Row>
+        <Row label="shape">
+          <Button shape="circle" variant="primary" aria-label="circle">
+            <Heart className="size-4" />
+          </Button>
+          <Button shape="square" variant="ghost" aria-label="square">
+            <Heart className="size-4" />
+          </Button>
+        </Row>
+        <Row label="state">
+          <Button variant="primary" loading>
+            loading
+          </Button>
+          <Button variant="primary" disabled>
+            disabled
+          </Button>
+        </Row>
+      </Section>
+
+      <Section title="Card">
+        <Row label="size">
+          {CARD_SIZES.map((s) => (
+            <Card key={s} size={s} className="w-56">
+              <CardTitle>Card {s}</CardTitle>
+              <p>Body text for a {s} card.</p>
+              <CardActions>
+                <Button size="sm" variant="primary">
+                  Action
+                </Button>
+              </CardActions>
+            </Card>
+          ))}
+        </Row>
+        <Row label="bordered / image">
+          <Card bordered className="w-56">
+            <CardTitle>Bordered</CardTitle>
+            <p>With card-border.</p>
+          </Card>
+          <Card className="w-56" image={<div className="aspect-video w-full bg-base-300" />}>
+            <CardTitle>With image</CardTitle>
+            <p>Image slot above the body.</p>
+          </Card>
+        </Row>
+      </Section>
+
+      <Section title="Fieldset · Label · Input">
+        <Row label="composed">
+          <Fieldset legend="Account" bordered className="w-80">
+            <Label htmlFor="pg-email">Email</Label>
+            <Input id="pg-email" type="email" placeholder="you@example.com" className="w-full" />
+            <Label htmlFor="pg-password">Password</Label>
+            <Input id="pg-password" type="password" className="w-full" />
+            <FieldsetLabel>FieldsetLabel hint text.</FieldsetLabel>
+          </Fieldset>
+          <Fieldset bordered disabled className="w-80">
+            <FieldsetLegend>Disabled (custom legend)</FieldsetLegend>
+            <Label htmlFor="pg-disabled">Name</Label>
+            <Input id="pg-disabled" placeholder="Locked by the fieldset" className="w-full" />
+          </Fieldset>
+          <Fieldset legend="Not bordered" className="w-80">
+            <Input placeholder="Plain fieldset" className="w-full" />
+          </Fieldset>
+        </Row>
+        <Row label="input variant">
+          {INPUT_VARIANTS.map((v) => (
+            <Input key={v} variant={v} placeholder={v} className="w-40" />
+          ))}
+        </Row>
+        <Row label="input size">
+          {INPUT_SIZES.map((s) => (
+            <Input key={s} size={s} placeholder={s} className="w-40" />
+          ))}
+        </Row>
+      </Section>
+
+      <Section title="Range">
+        <RangeDemo />
+        <Row label="variant">
+          {RANGE_VARIANTS.map((v) => (
+            <div key={v} className="flex w-40 flex-col gap-1 text-xs">
+              {v}
+              <Range variant={v} defaultValue={60} />
+            </div>
+          ))}
+        </Row>
+        <Row label="size">
+          {RANGE_SIZES.map((s) => (
+            <div key={s} className="flex w-40 flex-col gap-1 text-xs">
+              {s}
+              <Range size={s} variant="primary" defaultValue={60} />
+            </div>
+          ))}
+        </Row>
+      </Section>
+
+      <Section title="Tooltip">
+        <Row label="variant (hover)">
+          {TOOLTIP_VARIANTS.map((v) => (
+            <Tooltip key={v} tip={`${v} tooltip`} variant={v}>
+              <Button>{v}</Button>
+            </Tooltip>
+          ))}
+        </Row>
+        <Row label="position (hover)">
+          {TOOLTIP_POSITIONS.map((p) => (
+            <Tooltip key={p} tip={p} position={p}>
+              <Button variant="outline">{p}</Button>
+            </Tooltip>
+          ))}
+        </Row>
+        <Row label="open / rich content">
+          {/* Extra top margin so the always-open tip doesn't overlap the row label. */}
+          <Tooltip tip="Always open" open variant="primary" className="mt-8">
+            <Button>open</Button>
+          </Tooltip>
+          <Tooltip
+            tip={
+              <span className="flex items-center gap-1">
+                <Heart className="size-3" /> Rich <b>content</b>
+              </span>
+            }
+          >
+            <Button variant="ghost">rich content</Button>
+          </Tooltip>
+        </Row>
+      </Section>
+    </div>
+  )
+}
+
+function RangeDemo() {
+  const [value, setValue] = useState(40)
+  return (
+    <Row label="controlled">
+      <Range
+        className="w-64"
+        min={0}
+        max={100}
+        value={value}
+        onChange={(e) => setValue(Number(e.target.value))}
+        aria-label="Demo range"
+      />
+      <span className="text-sm tabular-nums">{value}</span>
+    </Row>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h2 className="border-b border-base-300 pb-2 text-lg font-semibold">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-xs tracking-wide uppercase opacity-50">{label}</span>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+    </div>
+  )
+}

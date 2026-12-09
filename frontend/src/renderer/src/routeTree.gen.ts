@@ -15,6 +15,7 @@ import { Route as SigninRouteImport } from './routes/signin'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedFavouritesRouteImport } from './routes/_authed/favourites'
 import { Route as AuthedLibraryRouteImport } from './routes/_authed/library'
+import { Route as AuthedPlaygroundRouteImport } from './routes/_authed/playground'
 import { Route as AuthedShowsShowAliasRouteImport } from './routes/_authed/shows/$showAlias'
 
 const AuthedRoute = AuthedRouteImport.update({
@@ -46,6 +47,11 @@ const AuthedLibraryRoute = AuthedLibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedPlaygroundRoute = AuthedPlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedShowsShowAliasRoute = AuthedShowsShowAliasRouteImport.update({
   id: '/shows/$showAlias',
   path: '/shows/$showAlias',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/signin': typeof SigninRoute
   '/favourites': typeof AuthedFavouritesRoute
   '/library': typeof AuthedLibraryRoute
+  '/playground': typeof AuthedPlaygroundRoute
   '/shows/$showAlias': typeof AuthedShowsShowAliasRoute
 }
 export interface FileRoutesByTo {
@@ -65,6 +72,7 @@ export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
   '/favourites': typeof AuthedFavouritesRoute
   '/library': typeof AuthedLibraryRoute
+  '/playground': typeof AuthedPlaygroundRoute
   '/': typeof AuthedIndexRoute
   '/shows/$showAlias': typeof AuthedShowsShowAliasRoute
 }
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/signin': typeof SigninRoute
   '/_authed/favourites': typeof AuthedFavouritesRoute
   '/_authed/library': typeof AuthedLibraryRoute
+  '/_authed/playground': typeof AuthedPlaygroundRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/shows/$showAlias': typeof AuthedShowsShowAliasRoute
 }
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/favourites'
     | '/library'
+    | '/playground'
     | '/shows/$showAlias'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -93,6 +103,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/favourites'
     | '/library'
+    | '/playground'
     | '/'
     | '/shows/$showAlias'
   id:
@@ -102,6 +113,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/_authed/favourites'
     | '/_authed/library'
+    | '/_authed/playground'
     | '/_authed/'
     | '/_authed/shows/$showAlias'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedLibraryRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/playground': {
+      id: '/_authed/playground'
+      path: '/playground'
+      fullPath: '/playground'
+      preLoaderRoute: typeof AuthedPlaygroundRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/shows/$showAlias': {
       id: '/_authed/shows/$showAlias'
       path: '/shows/$showAlias'
@@ -169,6 +188,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedFavouritesRoute: typeof AuthedFavouritesRoute
   AuthedLibraryRoute: typeof AuthedLibraryRoute
+  AuthedPlaygroundRoute: typeof AuthedPlaygroundRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedShowsShowAliasRoute: typeof AuthedShowsShowAliasRoute
 }
@@ -176,6 +196,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedFavouritesRoute: AuthedFavouritesRoute,
   AuthedLibraryRoute: AuthedLibraryRoute,
+  AuthedPlaygroundRoute: AuthedPlaygroundRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedShowsShowAliasRoute: AuthedShowsShowAliasRoute,
 }

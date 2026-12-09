@@ -8,6 +8,7 @@ import { Fab } from '@renderer/components/ui/fab'
 import { Fieldset, FieldsetLabel, FieldsetLegend } from '@renderer/components/ui/fieldset'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
+import { List, ListHeader, ListRow } from '@renderer/components/ui/list'
 import { Loader } from '@renderer/components/ui/loader'
 import { Modal } from '@renderer/components/ui/modal'
 import { Range } from '@renderer/components/ui/range'
@@ -295,6 +296,15 @@ function Playground() {
         </Row>
       </Section>
 
+      <Section title="List">
+        <Row label="boxed">
+          <ListDemo />
+        </Row>
+        <Row label="plain">
+          <ListDemo boxed={false} />
+        </Row>
+      </Section>
+
       <Section title="Loader">
         <Row label="size">
           {LOADER_SIZES.map((s) => (
@@ -318,6 +328,26 @@ function Playground() {
         <ModalDemo />
       </Section>
     </div>
+  )
+}
+
+function ListDemo({ boxed }: { boxed?: boolean }) {
+  return (
+    <List boxed={boxed} className="w-96">
+      <ListHeader>Recent episodes</ListHeader>
+      {['Morning mix', 'Late night session', 'Guest hour'].map((title, i) => (
+        <ListRow key={title} className="items-center">
+          <Avatar placeholder={i + 1} size="xs" shape="rounded" />
+          <div>
+            <div className="text-sm font-medium">{title}</div>
+            <div className="text-xs opacity-60">Episode {i + 1}</div>
+          </div>
+          <Button variant="ghost" size="sm" shape="square" aria-label="Favourite">
+            <Heart className="size-4" />
+          </Button>
+        </ListRow>
+      ))}
+    </List>
   )
 }
 

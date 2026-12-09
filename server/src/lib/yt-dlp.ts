@@ -10,10 +10,10 @@ const FILEPATH_PREFIX = 'FILEPATH '
 // Two-hour mixes over HLS take a few minutes; anything far past that is stuck.
 const DOWNLOAD_TIMEOUT_MS = 30 * 60 * 1000
 
-export type DownloadedAudio = { filePath: string }
+type DownloadedAudio = { filePath: string }
 
 /** Downloads the best audio track as-is; see toStreamableM4a for the final file. */
-export function downloadAudio(
+function downloadAudio(
   url: string,
   outDir: string,
   baseName: string,
@@ -106,7 +106,7 @@ function runFfmpeg(args: string[]): Promise<void> {
  * post-processing when the download is already .m4a, so this runs ffmpeg directly.
  * AAC (all of SoundCloud) is copied; anything else is encoded once.
  */
-export async function toStreamableM4a(input: string, output: string): Promise<void> {
+async function toStreamableM4a(input: string, output: string): Promise<void> {
   const base = ['-i', input, '-vn', '-map_metadata', '-1']
   const tail = ['-movflags', '+faststart', '-f', 'ipod', output]
   try {
@@ -115,3 +115,6 @@ export async function toStreamableM4a(input: string, output: string): Promise<vo
     await runFfmpeg([...base, '-c:a', 'aac', '-b:a', '192k', ...tail])
   }
 }
+
+export { downloadAudio, toStreamableM4a }
+export type { DownloadedAudio }

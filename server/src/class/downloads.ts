@@ -7,9 +7,9 @@ import { fetchEpisode } from '../lib/nts.js'
 import { objectExists, uploadFile } from '../lib/s3.js'
 import { downloadAudio, toStreamableM4a } from '../lib/yt-dlp.js'
 
-export type JobStatus = 'queued' | 'downloading' | 'processing' | 'uploading' | 'ready' | 'failed'
+type JobStatus = 'queued' | 'downloading' | 'processing' | 'uploading' | 'ready' | 'failed'
 
-export type DownloadJob = {
+type DownloadJob = {
   id: string
   showAlias: string
   episodeAlias: string
@@ -149,4 +149,7 @@ class Downloads {
   }
 }
 
-export const downloads = new Downloads()
+const downloads = new Downloads()
+
+export { downloads }
+export type { JobStatus, DownloadJob }

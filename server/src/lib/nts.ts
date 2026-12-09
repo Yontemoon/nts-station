@@ -8,7 +8,7 @@ type ApiEpisode = {
   audio_sources?: { url: string; source: string }[]
 }
 
-export type NtsEpisode = {
+type NtsEpisode = {
   showAlias: string
   episodeAlias: string
   title: string
@@ -35,7 +35,7 @@ async function getJson<T>(path: string): Promise<T | null> {
 
 // The audio URL comes from NTS rather than the caller, so the server only
 // ever hands yt-dlp links NTS itself published.
-export async function fetchEpisode(
+async function fetchEpisode(
   showAlias: string,
   episodeAlias: string,
 ): Promise<NtsEpisode | null> {
@@ -43,7 +43,7 @@ export async function fetchEpisode(
   return data ? toEpisode(data) : null
 }
 
-export async function fetchLatestEpisodes(showAlias: string, limit = 1): Promise<NtsEpisode[]> {
+async function fetchLatestEpisodes(showAlias: string, limit = 1): Promise<NtsEpisode[]> {
   const data = await getJson<{ results: ApiEpisode[] }>(
     `/shows/${showAlias}/episodes?offset=0&limit=${limit}`,
   )
@@ -62,7 +62,7 @@ type ApiTrack = {
   deezer_track_id: number | null
 }
 
-export type NtsTrack = {
+type NtsTrack = {
   id: string
   artist: string
   title: string
@@ -90,7 +90,7 @@ function toTrack(t: ApiTrack): NtsTrack {
 
 // NTS answers an unknown episode with an empty tracklist rather than a 404, so
 // [] can mean either.
-export async function fetchTracklist(
+async function fetchTracklist(
   showAlias: string,
   episodeAlias: string,
 ): Promise<NtsTrack[] | null> {
@@ -99,3 +99,6 @@ export async function fetchTracklist(
   )
   return data ? data.results.map(toTrack) : null
 }
+
+export { fetchEpisode, fetchLatestEpisodes, fetchTracklist }
+export type { NtsEpisode, NtsTrack }

@@ -69,4 +69,6 @@ class Subscriptions {
   }
 }
 
-export const subscriptions = new Subscriptions()
+const subscriptions = new Subscriptions()
+
+export { subscriptions }

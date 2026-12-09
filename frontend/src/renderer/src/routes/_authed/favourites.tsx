@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useRouter,
+  useRouterState,
+  type ErrorComponentProps
+} from '@tanstack/react-router'
 import { useAuth } from '@renderer/stores/auth'
 import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
@@ -7,32 +13,28 @@ import type { FavouriteShow } from '../../../../preload/index.d'
 import { Button } from '@renderer/components/ui/button'
 
 export const Route = createFileRoute('/_authed/favourites')({
+  loader: async ({ location }) => {
+    // Not awaited: the cards render without it and only the toggles wait on it.
+    void ensureLibraryLoaded()
+
+    const res = await window.api.shows.getFavourites()
+    if (res.ok) return { shows: res.data }
+    // The _authed guard ran before this request, so the session expired mid-flight.
+    if (res.signedOut) {
+      useAuth.getState().handleSignedOut()
+      throw redirect({ to: '/signin', search: { redirect: location.href } })
+    }
+    throw new Error(res.error)
+  },
+  pendingComponent: PageSpinner,
+  errorComponent: FavouritesError,
   component: Favourites
 })
 
-type LoadState =
-  | { kind: 'loading' }
-  | { kind: 'error'; message: string }
-  | { kind: 'ready'; shows: FavouriteShow[] }
-
-// The _authed layout guarantees a session; if it expires mid-request,
-// handleSignedOut() flips the store and the router sends us to /signin.
 function Favourites() {
-  const handleSignedOut = useAuth((s) => s.handleSignedOut)
-  const [state, setState] = useState<LoadState>({ kind: 'loading' })
-
-  const load = useCallback(async () => {
-    setState({ kind: 'loading' })
-    const res = await window.api.shows.getFavourites()
-    if (res.ok) setState({ kind: 'ready', shows: res.data })
-    else if (res.signedOut) handleSignedOut()
-    else setState({ kind: 'error', message: res.error })
-  }, [handleSignedOut])
-
-  useEffect(() => {
-    void load()
-    void ensureLibraryLoaded()
-  }, [load])
+  const { shows } = Route.useLoaderData()
+  const router = useRouter()
+  const isLoading = useRouterState({ select: (s) => s.isLoading })
 
   return (
     <div className="p-6">
@@ -41,38 +43,41 @@ function Favourites() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => void load()}
-          disabled={state.kind === 'loading'}
+          onClick={() => void router.invalidate()}
+          loading={isLoading}
         >
           Refresh
         </Button>
       </div>
 
-      {state.kind === 'loading' && <PageSpinner />}
-
-      {state.kind === 'error' && (
-        <div className="alert alert-error">
-          <span>Couldn&apos;t load favourites: {state.message}</span>
-          <Button size="sm" onClick={() => void load()}>
-            Retry
-          </Button>
-        </div>
-      )}
-
-      {state.kind === 'ready' && state.shows.length === 0 && (
+      {shows.length === 0 ? (
         <p className="opacity-70">
           No favourites yet. Follow shows on nts.live or in the NTS app and they&apos;ll show up
           here.
         </p>
-      )}
-
-      {state.kind === 'ready' && state.shows.length > 0 && (
+      ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {state.shows.map((show) => (
+          {shows.map((show) => (
             <ShowCard key={show.alias} show={show} />
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+function FavouritesError({ error }: ErrorComponentProps) {
+  const router = useRouter()
+  return (
+    <div className="p-6">
+      <div className="alert alert-error">
+        <span>
+          Couldn&apos;t load favourites: {error instanceof Error ? error.message : String(error)}
+        </span>
+        <Button size="sm" onClick={() => void router.invalidate()}>
+          Retry
+        </Button>
+      </div>
     </div>
   )
 }

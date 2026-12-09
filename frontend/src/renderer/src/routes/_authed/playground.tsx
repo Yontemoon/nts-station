@@ -7,6 +7,7 @@ import { Fab } from '@renderer/components/ui/fab'
 import { Fieldset, FieldsetLabel, FieldsetLegend } from '@renderer/components/ui/fieldset'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
+import { Modal } from '@renderer/components/ui/modal'
 import { Range } from '@renderer/components/ui/range'
 import { Tooltip } from '@renderer/components/ui/tooltip'
 
@@ -63,6 +64,13 @@ const TOOLTIP_VARIANTS: Prop<typeof Tooltip, 'variant'>[] = [
   'error'
 ]
 const TOOLTIP_POSITIONS: Prop<typeof Tooltip, 'position'>[] = ['top', 'bottom', 'left', 'right']
+const MODAL_POSITIONS: Prop<typeof Modal, 'position'>[] = [
+  'top',
+  'middle',
+  'bottom',
+  'start',
+  'end'
+]
 
 function Playground() {
   return (
@@ -226,7 +234,45 @@ function Playground() {
           <FabDemo label="flower" actions={3} flower />
         </Row>
       </Section>
+
+      <Section title="Modal">
+        <ModalDemo />
+      </Section>
     </div>
+  )
+}
+
+function ModalDemo() {
+  const [openAt, setOpenAt] = useState<Prop<typeof Modal, 'position'> | null>(null)
+  const close = (): void => setOpenAt(null)
+
+  return (
+    <Row label="position (click to open; Esc or backdrop closes)">
+      {MODAL_POSITIONS.map((p) => (
+        <Button key={p} variant="outline" onClick={() => setOpenAt(p)}>
+          {p}
+        </Button>
+      ))}
+      {/* One modal reused for every position, so the demo mirrors real single-dialog usage. */}
+      <Modal
+        open={openAt !== null}
+        onClose={close}
+        position={openAt ?? 'middle'}
+        title={`Modal · ${openAt ?? ''}`}
+        actions={
+          <>
+            <Button variant="ghost" onClick={close}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={close}>
+              Confirm
+            </Button>
+          </>
+        }
+      >
+        <p className="py-4 text-sm">Body content goes here.</p>
+      </Modal>
+    </Row>
   )
 }
 

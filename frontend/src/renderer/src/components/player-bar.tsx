@@ -1,13 +1,24 @@
 import { usePlayer, type PlayerStatus } from '@renderer/stores/player'
 import { useWindow } from '@renderer/stores/window'
 import { formatClock, useNowPlaying } from '@renderer/hooks/use-now-playing'
-import { Maximize, Minimize, Pause, PictureInPicture2, Play, Square } from 'lucide-react'
+import {
+  Maximize,
+  Minimize,
+  Pause,
+  PictureInPicture2,
+  Play,
+  Square,
+  Volume2,
+  VolumeX
+} from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { Range } from '@renderer/components/ui/range'
 
 export function PlayerBar() {
   const { status, error, volume, muted, toggle, setVolume, toggleMute } = usePlayer()
   const now = useNowPlaying()
   const { isFullScreen, toggleMini, toggleFullScreen } = useWindow()
+  const silent = muted || volume === 0
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center gap-4 border-t border-base-300 bg-base-200 px-4">
@@ -49,17 +60,24 @@ export function PlayerBar() {
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={toggleMute} aria-label="Mute">
-          {muted || volume === 0 ? 'Unmute' : 'Mute'}
+        <Button
+          variant="ghost"
+          size="sm"
+          shape="square"
+          onClick={toggleMute}
+          aria-label={silent ? 'Unmute' : 'Mute'}
+          title={silent ? 'Unmute' : 'Mute'}
+        >
+          {silent ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
         </Button>
-        <input
-          type="range"
+        <Range
+          size="xs"
           min={0}
           max={1}
           step={0.01}
           value={muted ? 0 : volume}
           onChange={(e) => setVolume(Number(e.target.value))}
-          className="range range-xs w-28"
+          className="w-28"
           aria-label="Volume"
         />
         <Button
@@ -96,15 +114,15 @@ function SeekBar() {
   return (
     <div className="flex w-full items-center gap-2 text-xs tabular-nums opacity-80">
       <span className="w-14 text-right">{formatClock(currentTime)}</span>
-      <input
-        type="range"
+      <Range
+        size="xs"
         min={0}
         max={duration ?? 0}
         step={1}
         value={Math.min(currentTime, duration ?? 0)}
         disabled={!duration}
         onChange={(e) => seek(Number(e.target.value))}
-        className="range range-xs flex-1"
+        className="flex-1"
         aria-label="Seek"
       />
       <span className="w-14">{duration ? formatClock(duration) : '--:--'}</span>

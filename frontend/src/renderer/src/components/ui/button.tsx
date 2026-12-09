@@ -34,7 +34,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean
 }
 
-export function Button({
+function Button({
   variant = 'default',
   size = 'md',
   shape = 'default',
@@ -56,3 +56,5 @@ export function Button({
     </button>
   )
 }
+
+export { Button }

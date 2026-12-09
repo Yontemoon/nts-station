@@ -41,7 +41,7 @@ let loaded = false
 
 const sessionPath = (): string => join(app.getPath('userData'), 'session.bin')
 
-export class AuthError extends Error {}
+class AuthError extends Error {}
 
 const FRIENDLY_ERRORS: Record<string, string> = {
   EMAIL_NOT_FOUND: 'No NTS account with that email.',
@@ -88,12 +88,12 @@ async function load(): Promise<void> {
   }
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+async function getSessionUser(): Promise<SessionUser | null> {
   await load()
   return session?.user ?? null
 }
 
-export async function signIn(email: string, password: string): Promise<SessionUser> {
+async function signIn(email: string, password: string): Promise<SessionUser> {
   const res = await fetch(SIGN_IN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -114,7 +114,7 @@ export async function signIn(email: string, password: string): Promise<SessionUs
   return user
 }
 
-export async function signOut(): Promise<void> {
+async function signOut(): Promise<void> {
   session = null
   idToken = null
   loaded = true
@@ -145,7 +145,7 @@ async function refresh(): Promise<string> {
 }
 
 // Concurrent callers share one refresh so a burst of requests doesn't each hit Firebase.
-export async function getIdToken(): Promise<string> {
+async function getIdToken(): Promise<string> {
   await load()
   if (!session) throw new AuthError('Not signed in.')
   if (idToken && idToken.expiresAt - EXPIRY_SKEW_MS > Date.now()) return idToken.value
@@ -155,3 +155,5 @@ export async function getIdToken(): Promise<string> {
   })
   return refreshing
 }
+
+export { AuthError, getSessionUser, signIn, signOut, getIdToken }

@@ -10,7 +10,7 @@ type PlayerState = {
 let tray: Tray | null = null
 let player: PlayerState = { channel: null, playing: false, title: null }
 
-export function createTray(icon: string, getWin: () => BrowserWindow | null): void {
+function createTray(icon: string, getWin: () => BrowserWindow | null): void {
   const image = nativeImage.createFromPath(icon).resize({ width: 18, height: 18 })
   tray = new Tray(image)
 
@@ -81,3 +81,5 @@ export function createTray(icon: string, getWin: () => BrowserWindow | null): vo
 
   rebuild()
 }
+
+export { createTray }

@@ -51,4 +51,5 @@ function isSignedIn(): boolean {
   return useAuth.getState().status === 'signed-in'
 }
 
-export { useAuth, ensureSessionLoaded, isSignedIn, type AuthStatus }
+export { useAuth, ensureSessionLoaded, isSignedIn }
+export type { AuthStatus }

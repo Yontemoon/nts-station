@@ -7,7 +7,7 @@ import { getFavourites } from './favourites'
  * Errors thrown inside ipcMain.handle reach the renderer as
  * "Error invoking remote method ...", so return a Result instead.
  */
-export async function wrap<T>(fn: () => Promise<T>): Promise<Result<T>> {
+async function wrap<T>(fn: () => Promise<T>): Promise<Result<T>> {
   try {
     return { ok: true, data: await fn() }
   } catch (err) {
@@ -17,7 +17,7 @@ export async function wrap<T>(fn: () => Promise<T>): Promise<Result<T>> {
   }
 }
 
-export function registerNtsIpc(): void {
+function registerNtsIpc(): void {
   ipcMain.handle('auth:get-session', () => wrap(getSessionUser))
   ipcMain.handle('auth:sign-out', () => wrap(signOut))
   ipcMain.handle('auth:sign-in', (_e, email: unknown, password: unknown) =>
@@ -30,3 +30,5 @@ export function registerNtsIpc(): void {
   )
   ipcMain.handle('shows:get-favourites', () => wrap(getFavourites))
 }
+
+export { wrap, registerNtsIpc }

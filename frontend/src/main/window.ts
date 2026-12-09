@@ -1,6 +1,6 @@
 import { BrowserWindow, ipcMain, screen, type Rectangle } from 'electron'
 
-export type WindowMode = 'full' | 'mini'
+type WindowMode = 'full' | 'mini'
 
 // Keep in sync with the layout in mini-player.tsx.
 const MINI_SIZE = { width: 380, height: 96 }
@@ -9,13 +9,13 @@ const SCREEN_MARGIN = 16
 
 // Electron can't read CSS variables, so these are hex copies of the dracula
 // daisyUI theme set in renderer/src/app.css. Update both if the theme changes.
-export const THEME_COLORS = {
+const THEME_COLORS = {
   base100: '#282a36',
   baseContent: '#f8f8f3'
 }
 
 // Keep in sync with <TitleBar /> (h-10) in renderer/src/components/title-bar.tsx.
-export const TITLE_BAR_HEIGHT = 40
+const TITLE_BAR_HEIGHT = 40
 // The mini layout has no title strip, so the Windows/Linux overlay buttons are
 // shrunk to sit above its vertically centred controls.
 const MINI_TITLE_BAR_HEIGHT = 28
@@ -39,11 +39,11 @@ let fullBounds: Rectangle | null = null
 
 const listeners = new Set<(mode: WindowMode) => void>()
 
-export function getWindowMode(): WindowMode {
+function getWindowMode(): WindowMode {
   return mode
 }
 
-export function onWindowModeChange(fn: (mode: WindowMode) => void): void {
+function onWindowModeChange(fn: (mode: WindowMode) => void): void {
   listeners.add(fn)
 }
 
@@ -56,7 +56,7 @@ function leaveFullScreen(win: BrowserWindow): Promise<void> {
   })
 }
 
-export async function setWindowMode(win: BrowserWindow, next: WindowMode): Promise<void> {
+async function setWindowMode(win: BrowserWindow, next: WindowMode): Promise<void> {
   if (next === mode) return
 
   if (next === 'mini') {
@@ -101,18 +101,18 @@ function broadcast(win: BrowserWindow, next: WindowMode): void {
   listeners.forEach((fn) => fn(next))
 }
 
-export async function toggleFullScreen(win: BrowserWindow): Promise<void> {
+async function toggleFullScreen(win: BrowserWindow): Promise<void> {
   if (mode === 'mini') await setWindowMode(win, 'full')
   win.setFullScreen(!win.isFullScreen())
 }
 
-export function revealWindow(win: BrowserWindow): void {
+function revealWindow(win: BrowserWindow): void {
   if (win.isMinimized()) win.restore()
   win.show()
   win.focus()
 }
 
-export function registerWindowIpc(getWin: () => BrowserWindow | null): void {
+function registerWindowIpc(getWin: () => BrowserWindow | null): void {
   ipcMain.handle('window:get-mode', () => mode)
   ipcMain.handle('window:set-mode', async (_e, next: WindowMode) => {
     const win = getWin()
@@ -125,4 +125,15 @@ export function registerWindowIpc(getWin: () => BrowserWindow | null): void {
   ipcMain.handle('window:is-fullscreen', () => getWin()?.isFullScreen() ?? false)
 }
 
-export { FULL_MIN_SIZE }
+export {
+  THEME_COLORS,
+  TITLE_BAR_HEIGHT,
+  getWindowMode,
+  onWindowModeChange,
+  setWindowMode,
+  toggleFullScreen,
+  revealWindow,
+  registerWindowIpc,
+  FULL_MIN_SIZE
+}
+export type { WindowMode }

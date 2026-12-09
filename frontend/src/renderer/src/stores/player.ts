@@ -20,7 +20,7 @@ let retriedCurrentEpisode = false
 let episodeUrlExpiresAt = 0
 const URL_EXPIRY_MARGIN_MS = 60_000
 
-export type EpisodeTrack = {
+type EpisodeTrack = {
   showAlias: string
   episodeAlias: string
   title: string
@@ -28,8 +28,7 @@ export type EpisodeTrack = {
   artwork?: string
 }
 
-export type PlayerSource =
-  { kind: 'live'; channel: ChannelId } | { kind: 'episode'; track: EpisodeTrack }
+type PlayerSource = { kind: 'live'; channel: ChannelId } | { kind: 'episode'; track: EpisodeTrack }
 
 type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error'
 
@@ -55,10 +54,7 @@ type TPlayerStore = {
   toggleMute: () => void
 }
 
-export function isSameTrack(
-  a: EpisodeTrack,
-  b: { showAlias: string; episodeAlias: string }
-): boolean {
+function isSameTrack(a: EpisodeTrack, b: { showAlias: string; episodeAlias: string }): boolean {
   return a.showAlias === b.showAlias && a.episodeAlias === b.episodeAlias
 }
 
@@ -277,4 +273,5 @@ useAuth.subscribe((state) => {
   }
 })
 
-export { usePlayer, type PlayerStatus }
+export { isSameTrack, usePlayer }
+export type { EpisodeTrack, PlayerSource, PlayerStatus }

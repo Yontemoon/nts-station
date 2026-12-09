@@ -1,9 +1,9 @@
 // Public NTS endpoints. Both are CORS-open and need no auth, so the renderer
 // can call them directly.
 
-export type ChannelId = '1' | '2'
+type ChannelId = '1' | '2'
 
-export const STREAM_URLS: Record<ChannelId, string> = {
+const STREAM_URLS: Record<ChannelId, string> = {
   '1': 'https://stream-relay-geo.ntslive.net/stream',
   '2': 'https://stream-relay-geo.ntslive.net/stream2'
 }
@@ -33,7 +33,7 @@ type ApiLiveResponse = {
   }[]
 }
 
-export type Broadcast = {
+type Broadcast = {
   title: string
   start: Date
   end: Date
@@ -43,7 +43,7 @@ export type Broadcast = {
   artwork?: string
 }
 
-export type LiveChannel = {
+type LiveChannel = {
   id: ChannelId
   now: Broadcast
   next?: Broadcast
@@ -62,7 +62,7 @@ function toBroadcast(b: ApiBroadcast): Broadcast {
   }
 }
 
-export async function fetchLive(signal?: AbortSignal): Promise<LiveChannel[]> {
+async function fetchLive(signal?: AbortSignal): Promise<LiveChannel[]> {
   const res = await fetch(LIVE_URL, { signal })
   if (!res.ok) throw new Error(`NTS live API returned ${res.status}`)
   const data = (await res.json()) as ApiLiveResponse
@@ -76,7 +76,10 @@ export async function fetchLive(signal?: AbortSignal): Promise<LiveChannel[]> {
     }))
 }
 
-export function formatTimeRange(start: Date, end: Date): string {
+function formatTimeRange(start: Date, end: Date): string {
   const fmt = (d: Date): string => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   return `${fmt(start)} – ${fmt(end)}`
 }
+
+export { STREAM_URLS, fetchLive, formatTimeRange }
+export type { ChannelId, Broadcast, LiveChannel }

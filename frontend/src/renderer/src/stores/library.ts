@@ -10,7 +10,7 @@ const ACTIVE_STATUSES: DownloadJob['status'][] = [
   'uploading'
 ]
 
-export const episodeId = (showAlias: string, episodeAlias: string): string =>
+const episodeId = (showAlias: string, episodeAlias: string): string =>
   `${showAlias}/${episodeAlias}`
 
 type TLibraryStore = {
@@ -146,4 +146,4 @@ function ensureLibraryLoaded(): Promise<void> {
   return started
 }
 
-export { useLibrary, ensureLibraryLoaded, ACTIVE_STATUSES }
+export { episodeId, useLibrary, ensureLibraryLoaded, ACTIVE_STATUSES }

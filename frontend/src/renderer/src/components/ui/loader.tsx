@@ -24,12 +24,7 @@ type LoaderProps = HTMLAttributes<HTMLSpanElement> & {
   variant?: keyof typeof VARIANTS
 }
 
-export function Loader({
-  size = 'md',
-  variant = 'default',
-  className = '',
-  ...props
-}: LoaderProps) {
+function Loader({ size = 'md', variant = 'default', className = '', ...props }: LoaderProps) {
   const classes = ['loading loading-bars', SIZES[size], VARIANTS[variant], className]
     .filter(Boolean)
     .join(' ')
@@ -37,3 +32,5 @@ export function Loader({
   // The animation alone says nothing to screen readers.
   return <span role="status" aria-label="Loading" className={classes} {...props} />
 }
+
+export { Loader }

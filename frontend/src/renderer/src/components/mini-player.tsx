@@ -8,7 +8,7 @@ import { Button } from '@renderer/components/ui/button'
 
 // The main process fixes the window at 380×96 (MINI_SIZE in main/window.ts),
 // so this layout can't grow.
-export function MiniPlayer() {
+function MiniPlayer() {
   const { status, play, toggle } = usePlayer()
   const now = useNowPlaying()
   const setMode = useWindow((s) => s.setMode)
@@ -85,3 +85,5 @@ function MiniProgress() {
     </div>
   )
 }
+
+export { MiniPlayer }

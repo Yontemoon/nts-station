@@ -19,7 +19,7 @@ const NAV_ITEMS: NavItem[] = [
 // only enabled at that size so the expanded sidebar doesn't repeat its own text.
 const COLLAPSED_TOOLTIP = 'max-md:tooltip max-md:tooltip-right'
 
-export function Sidebar() {
+function Sidebar() {
   return (
     // pb-20 matches the fixed player bar's height so the account section stays above it.
     // z-10 lifts the sticky stacking context so collapsed tooltips draw over the page.
@@ -104,3 +104,5 @@ function AccountSection() {
     </div>
   )
 }
+
+export { Sidebar }

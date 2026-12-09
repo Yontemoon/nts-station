@@ -29,23 +29,23 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const segment = encodeURIComponent
 
-export async function listLibrary(): Promise<LibraryItem[]> {
+async function listLibrary(): Promise<LibraryItem[]> {
   return (await request<{ items: LibraryItem[] }>('/library')).items
 }
 
-export function getEpisodeUrl(showAlias: string, episodeAlias: string): Promise<EpisodeStreamUrl> {
+function getEpisodeUrl(showAlias: string, episodeAlias: string): Promise<EpisodeStreamUrl> {
   return request(`/library/${segment(showAlias)}/${segment(episodeAlias)}/url`)
 }
 
-export async function deleteEpisode(showAlias: string, episodeAlias: string): Promise<void> {
+async function deleteEpisode(showAlias: string, episodeAlias: string): Promise<void> {
   await request(`/library/${segment(showAlias)}/${segment(episodeAlias)}`, { method: 'DELETE' })
 }
 
-export async function listDownloads(): Promise<DownloadJob[]> {
+async function listDownloads(): Promise<DownloadJob[]> {
   return (await request<{ jobs: DownloadJob[] }>('/downloads')).jobs
 }
 
-export async function startDownload(showAlias: string, episodeAlias: string): Promise<DownloadJob> {
+async function startDownload(showAlias: string, episodeAlias: string): Promise<DownloadJob> {
   const { job } = await request<{ job: DownloadJob }>('/downloads', {
     method: 'POST',
     body: JSON.stringify({ showAlias, episodeAlias })
@@ -53,21 +53,29 @@ export async function startDownload(showAlias: string, episodeAlias: string): Pr
   return job
 }
 
-export async function listSubscriptions(): Promise<string[]> {
+async function listSubscriptions(): Promise<string[]> {
   return (await request<{ shows: string[] }>('/subscriptions')).shows
 }
 
-export async function setSubscription(showAlias: string, subscribed: boolean): Promise<string[]> {
+async function setSubscription(showAlias: string, subscribed: boolean): Promise<string[]> {
   const { shows } = await request<{ shows: string[] }>(`/subscriptions/${segment(showAlias)}`, {
     method: subscribed ? 'PUT' : 'DELETE'
   })
   return shows
 }
 
-export async function getTracklist(
-  showAlias: string,
-  episodeAlias: string
-): Promise<TracklistTrack[]> {
+async function getTracklist(showAlias: string, episodeAlias: string): Promise<TracklistTrack[]> {
   const path = `/shows/${segment(showAlias)}/episodes/${segment(episodeAlias)}/tracklist`
   return (await request<{ tracks: TracklistTrack[] }>(path)).tracks
+}
+
+export {
+  listLibrary,
+  getEpisodeUrl,
+  deleteEpisode,
+  listDownloads,
+  startDownload,
+  listSubscriptions,
+  setSubscription,
+  getTracklist
 }

@@ -16,7 +16,7 @@ const str = (value: unknown): string => {
   return value
 }
 
-export function registerLibraryIpc(): void {
+function registerLibraryIpc(): void {
   ipcMain.handle('library:list', () => wrap(listLibrary))
   ipcMain.handle('library:get-url', (_e, show: unknown, episode: unknown) =>
     wrap(() => getEpisodeUrl(str(show), str(episode)))
@@ -36,3 +36,5 @@ export function registerLibraryIpc(): void {
     wrap(() => setSubscription(str(show), subscribed === true))
   )
 }
+
+export { registerLibraryIpc }

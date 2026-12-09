@@ -14,7 +14,7 @@ type CardProps = HTMLAttributes<HTMLDivElement> & {
   image?: ReactNode
 }
 
-export function Card({
+function Card({
   size = 'md',
   bordered = false,
   image,
@@ -34,10 +34,12 @@ export function Card({
   )
 }
 
-export function CardTitle({ className = '', ...props }: HTMLAttributes<HTMLHeadingElement>) {
+function CardTitle({ className = '', ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return <h2 className={`card-title ${className}`} {...props} />
 }
 
-export function CardActions({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
+function CardActions({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={`card-actions justify-end ${className}`} {...props} />
 }
+
+export { Card, CardTitle, CardActions }

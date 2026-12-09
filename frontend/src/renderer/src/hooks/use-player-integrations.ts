@@ -7,7 +7,7 @@ const SEEK_STEP_SECONDS = 15
 
 // Mounted at the root rather than in the player bar so media keys, the tray
 // and shortcuts keep working in mini mode.
-export function usePlayerIntegrations(): void {
+function usePlayerIntegrations(): void {
   useMediaSession()
   useTrayBridge()
   useShortcuts()
@@ -143,3 +143,5 @@ function useShortcuts(): void {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 }
+
+export { usePlayerIntegrations }

@@ -5,13 +5,7 @@ type FieldsetProps = FieldsetHTMLAttributes<HTMLFieldSetElement> & {
   bordered?: boolean
 }
 
-export function Fieldset({
-  legend,
-  bordered = false,
-  className = '',
-  children,
-  ...props
-}: FieldsetProps) {
+function Fieldset({ legend, bordered = false, className = '', children, ...props }: FieldsetProps) {
   const classes = [
     'fieldset',
     bordered && 'bg-base-200 border-base-300 rounded-box border p-4',
@@ -28,10 +22,12 @@ export function Fieldset({
   )
 }
 
-export function FieldsetLegend({ className = '', ...props }: HTMLAttributes<HTMLLegendElement>) {
+function FieldsetLegend({ className = '', ...props }: HTMLAttributes<HTMLLegendElement>) {
   return <legend className={`fieldset-legend ${className}`} {...props} />
 }
 
-export function FieldsetLabel({ className = '', ...props }: HTMLAttributes<HTMLParagraphElement>) {
+function FieldsetLabel({ className = '', ...props }: HTMLAttributes<HTMLParagraphElement>) {
   return <p className={`label ${className}`} {...props} />
 }
+
+export { Fieldset, FieldsetLegend, FieldsetLabel }

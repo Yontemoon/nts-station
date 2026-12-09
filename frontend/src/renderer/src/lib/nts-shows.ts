@@ -35,7 +35,7 @@ type ApiEpisodeList = {
   results: ApiEpisode[]
 }
 
-export type ShowDetails = {
+type ShowDetails = {
   alias: string
   name: string
   description?: string
@@ -45,7 +45,7 @@ export type ShowDetails = {
   url: string
 }
 
-export type ShowEpisode = {
+type ShowEpisode = {
   alias: string
   title: string
   description?: string
@@ -57,19 +57,19 @@ export type ShowEpisode = {
   url: string
 }
 
-export type EpisodePage = {
+type EpisodePage = {
   episodes: ShowEpisode[]
   total: number
 }
 
-export const EPISODE_PAGE_SIZE = 24
+const EPISODE_PAGE_SIZE = 24
 
-export const SOURCE_LABELS: Record<string, string> = {
+const SOURCE_LABELS: Record<string, string> = {
   soundcloud: 'SoundCloud',
   mixcloud: 'Mixcloud'
 }
 
-export function formatBroadcastDate(date: Date): string {
+function formatBroadcastDate(date: Date): string {
   return date.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
@@ -112,12 +112,12 @@ function toEpisode(e: ApiEpisode): ShowEpisode {
   }
 }
 
-export async function fetchShow(alias: string, signal?: AbortSignal): Promise<ShowDetails> {
+async function fetchShow(alias: string, signal?: AbortSignal): Promise<ShowDetails> {
   const data = await getJson<ApiShow>(`${SHOWS_URL}/${encodeURIComponent(alias)}`, signal)
   return toShow(data)
 }
 
-export async function fetchEpisodes(
+async function fetchEpisodes(
   alias: string,
   offset = 0,
   signal?: AbortSignal
@@ -130,7 +130,7 @@ export async function fetchEpisodes(
   }
 }
 
-export async function fetchEpisode(
+async function fetchEpisode(
   showAlias: string,
   episodeAlias: string,
   signal?: AbortSignal
@@ -138,3 +138,13 @@ export async function fetchEpisode(
   const url = `${SHOWS_URL}/${encodeURIComponent(showAlias)}/episodes/${encodeURIComponent(episodeAlias)}`
   return toEpisode(await getJson<ApiEpisode>(url, signal))
 }
+
+export {
+  EPISODE_PAGE_SIZE,
+  SOURCE_LABELS,
+  formatBroadcastDate,
+  fetchShow,
+  fetchEpisodes,
+  fetchEpisode
+}
+export type { ShowDetails, ShowEpisode, EpisodePage }

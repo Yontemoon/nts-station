@@ -11,7 +11,7 @@ type EpisodeActionProps = {
   size?: 'sm' | 'xs'
 }
 
-export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActionProps) {
+function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActionProps) {
   const id = episodeId(track.showAlias, track.episodeAlias)
   const isSaved = useLibrary((s) => s.saved.has(id))
   const job = useLibrary((s) => s.jobs[id])
@@ -105,3 +105,5 @@ export function EpisodeAction({ track, downloadable, size = 'sm' }: EpisodeActio
     </Button>
   )
 }
+
+export { EpisodeAction }

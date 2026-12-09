@@ -24,7 +24,7 @@ type TooltipProps = HTMLAttributes<HTMLDivElement> & {
   open?: boolean
 }
 
-export function Tooltip({
+function Tooltip({
   tip,
   variant = 'default',
   position = 'top',
@@ -53,3 +53,5 @@ export function Tooltip({
     </div>
   )
 }
+
+export { Tooltip }

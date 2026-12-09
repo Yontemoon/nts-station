@@ -1,33 +1,33 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
 
-export type WindowMode = 'full' | 'mini'
+type WindowMode = 'full' | 'mini'
 
-export type PlayerState = {
+type PlayerState = {
   channel: '1' | '2' | null
   playing: boolean
   /** Already formatted for the tray, e.g. "NTS 1 · Show" or an episode title. */
   title: string | null
 }
 
-export type PlayerCommand = { type: 'toggle' } | { type: 'play'; channel: '1' | '2' }
+type PlayerCommand = { type: 'toggle' } | { type: 'play'; channel: '1' | '2' }
 
-export type Result<T> =
+type Result<T> =
   | { ok: true; data: T }
   /** signedOut: the session is gone (expired/revoked); send the user to sign in. */
   | { ok: false; error: string; signedOut?: boolean }
 
-export type SessionUser = {
+type SessionUser = {
   id: string
   email: string
   displayName: string | null
 }
 
-export type AudioSource = {
+type AudioSource = {
   url: string
   source: 'soundcloud' | 'mixcloud' | (string & {})
 }
 
-export type FavouriteEpisode = {
+type FavouriteEpisode = {
   alias: string
   title: string
   /** ISO string rather than Date so the type matches what crosses IPC. */
@@ -38,7 +38,7 @@ export type FavouriteEpisode = {
   url: string
 }
 
-export type FavouriteShow = {
+type FavouriteShow = {
   alias: string
   name: string
   description?: string
@@ -50,7 +50,7 @@ export type FavouriteShow = {
   latestEpisode?: FavouriteEpisode
 }
 
-export type LibraryItem = {
+type LibraryItem = {
   showAlias: string
   episodeAlias: string
   key: string
@@ -58,10 +58,9 @@ export type LibraryItem = {
   savedAt: string
 }
 
-export type DownloadStatus =
-  'queued' | 'downloading' | 'processing' | 'uploading' | 'ready' | 'failed'
+type DownloadStatus = 'queued' | 'downloading' | 'processing' | 'uploading' | 'ready' | 'failed'
 
-export type DownloadJob = {
+type DownloadJob = {
   id: string
   showAlias: string
   episodeAlias: string
@@ -75,7 +74,7 @@ export type DownloadJob = {
   updatedAt: string
 }
 
-export type TracklistTrack = {
+type TracklistTrack = {
   id: string
   artist: string
   title: string
@@ -88,12 +87,12 @@ export type TracklistTrack = {
   deezerTrackId: number | null
 }
 
-export type EpisodeStreamUrl = {
+type EpisodeStreamUrl = {
   url: string
   expiresAt: string
 }
 
-export type Api = {
+type Api = {
   window: {
     getMode: () => Promise<WindowMode>
     setMode: (mode: WindowMode) => Promise<void>
@@ -139,4 +138,21 @@ declare global {
     electron: ElectronAPI
     api: Api
   }
+}
+
+export type {
+  WindowMode,
+  PlayerState,
+  PlayerCommand,
+  Result,
+  SessionUser,
+  AudioSource,
+  FavouriteEpisode,
+  FavouriteShow,
+  LibraryItem,
+  DownloadStatus,
+  DownloadJob,
+  TracklistTrack,
+  EpisodeStreamUrl,
+  Api
 }

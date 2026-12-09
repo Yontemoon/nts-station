@@ -24,8 +24,10 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
   size?: keyof typeof SIZES
 }
 
-export function Input({ variant = 'default', size = 'md', className = '', ...props }: InputProps) {
+function Input({ variant = 'default', size = 'md', className = '', ...props }: InputProps) {
   const classes = ['input', VARIANTS[variant], SIZES[size], className].filter(Boolean).join(' ')
 
   return <input className={classes} {...props} />
 }
+
+export { Input }

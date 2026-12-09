@@ -2,7 +2,7 @@ import { usePlayer } from '@renderer/stores/player'
 import { useLive } from '@renderer/stores/live'
 import { formatTimeRange, type ChannelId } from '@renderer/lib/nts'
 
-export type NowPlaying = {
+type NowPlaying = {
   isLive: boolean
   channel: ChannelId | null
   title: string
@@ -10,7 +10,7 @@ export type NowPlaying = {
   artwork?: string
 }
 
-export function useNowPlaying(): NowPlaying | null {
+function useNowPlaying(): NowPlaying | null {
   const source = usePlayer((s) => s.source)
   const liveNow = useLive((s) =>
     source?.kind === 'live' ? s.channels[source.channel]?.now : undefined
@@ -34,10 +34,13 @@ export function useNowPlaying(): NowPlaying | null {
   }
 }
 
-export function formatClock(seconds: number): string {
+function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds))
   const h = Math.floor(s / 3600)
   const m = Math.floor((s % 3600) / 60)
   const sec = String(s % 60).padStart(2, '0')
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
 }
+
+export { useNowPlaying, formatClock }
+export type { NowPlaying }

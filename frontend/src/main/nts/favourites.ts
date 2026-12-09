@@ -81,7 +81,7 @@ function toShow(fav: NtsFavourite): FavouriteShow | null {
   }
 }
 
-export async function getFavourites(): Promise<FavouriteShow[]> {
+async function getFavourites(): Promise<FavouriteShow[]> {
   const token = await getIdToken()
 
   const res = await fetch(FAVOURITES_URL, {
@@ -98,3 +98,5 @@ export async function getFavourites(): Promise<FavouriteShow[]> {
 
   return (body.result ?? []).map(toShow).filter((s): s is FavouriteShow => s !== null)
 }
+
+export { getFavourites }

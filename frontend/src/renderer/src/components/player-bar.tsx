@@ -16,7 +16,7 @@ import {
 import { Button } from '@renderer/components/ui/button'
 import { Range } from '@renderer/components/ui/range'
 
-export function PlayerBar() {
+function PlayerBar() {
   const { status, error, volume, muted, toggle, setVolume, toggleMute } = usePlayer()
   const now = useNowPlaying()
   const { isFullScreen, toggleMini, toggleFullScreen } = useWindow()
@@ -161,12 +161,12 @@ function SeekBar() {
   )
 }
 
-export function actionLabel(status: PlayerStatus, isLive: boolean): string {
+function actionLabel(status: PlayerStatus, isLive: boolean): string {
   if (status !== 'playing' && status !== 'loading') return 'Play'
   return isLive ? 'Stop' : 'Pause'
 }
 
-export function ToggleIcon({
+function ToggleIcon({
   status,
   isLive,
   className = 'size-5'
@@ -184,3 +184,5 @@ export function ToggleIcon({
     <Pause className={className} fill="currentColor" />
   )
 }
+
+export { PlayerBar, actionLabel, ToggleIcon }

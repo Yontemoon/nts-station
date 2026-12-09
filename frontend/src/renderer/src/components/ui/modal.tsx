@@ -18,7 +18,7 @@ type ModalProps = Omit<DialogHTMLAttributes<HTMLDialogElement>, 'open' | 'onClos
   position?: keyof typeof POSITIONS
 }
 
-export function Modal({
+function Modal({
   open,
   onClose,
   title,
@@ -55,3 +55,5 @@ export function Modal({
     </dialog>
   )
 }
+
+export { Modal }

@@ -23,8 +23,10 @@ type RangeProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> &
   size?: keyof typeof SIZES
 }
 
-export function Range({ variant = 'default', size = 'md', className = '', ...props }: RangeProps) {
+function Range({ variant = 'default', size = 'md', className = '', ...props }: RangeProps) {
   const classes = ['range', VARIANTS[variant], SIZES[size], className].filter(Boolean).join(' ')
 
   return <input type="range" className={classes} {...props} />
 }
+
+export { Range }

@@ -5,6 +5,9 @@
     "install:all": "pnpm --dir server install && pnpm --dir frontend install",
     "dev": "pnpm run \"/^dev:/\"",
     "dev:server": "pnpm --dir server dev",
-    "dev:frontend": "pnpm --dir frontend dev"
+    "dev:frontend": "pnpm --dir frontend dev",
+    "build": "pnpm run \"/^build:/\"",
+    "build:server": "pnpm --dir server build",
+    "build:frontend": "pnpm --dir frontend build"
   }
 }

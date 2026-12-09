@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { Heart } from 'lucide-react'
+import { Heart, Plus } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardActions, CardTitle } from '@renderer/components/ui/card'
+import { Fab } from '@renderer/components/ui/fab'
 import { Fieldset, FieldsetLabel, FieldsetLegend } from '@renderer/components/ui/fieldset'
 import { Input } from '@renderer/components/ui/input'
 import { Label } from '@renderer/components/ui/label'
@@ -213,6 +214,45 @@ function Playground() {
           </Tooltip>
         </Row>
       </Section>
+
+      <Section title="Fab">
+        <p className="text-sm opacity-60">
+          Click a trigger to open its speed dial. Real FABs are fixed to the window; these are
+          pinned inside their boxes with <code>absolute</code>.
+        </p>
+        <Row label="single / speed dial / flower">
+          <FabDemo label="single" />
+          <FabDemo label="speed dial" actions={3} />
+          <FabDemo label="flower" actions={3} flower />
+        </Row>
+      </Section>
+    </div>
+  )
+}
+
+function FabDemo({
+  label,
+  actions = 0,
+  flower = false
+}: {
+  label: string
+  actions?: number
+  flower?: boolean
+}) {
+  return (
+    <div className="relative h-56 w-56 rounded-box border border-base-300 p-2 text-xs opacity-80">
+      {label}
+      <Fab flower={flower} className="absolute right-4 bottom-4">
+        {/* Focusable div rather than a button: DaisyUI opens the dial on :focus-within. */}
+        <div tabIndex={0} role="button" className="btn btn-circle btn-lg btn-primary">
+          <Plus className="size-6" />
+        </div>
+        {Array.from({ length: actions }, (_, i) => (
+          <Button key={i} shape="circle" size="lg" aria-label={`Action ${i + 1}`}>
+            {i + 1}
+          </Button>
+        ))}
+      </Fab>
     </div>
   )
 }

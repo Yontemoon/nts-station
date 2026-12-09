@@ -9,6 +9,7 @@ import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
 import { useAuth } from '@renderer/stores/auth'
 import { Sidebar } from '@renderer/components/sidebar'
 import { Blocks } from 'lucide-react'
+import { Fab } from '@renderer/components/ui/fab'
 import { Tooltip } from '@renderer/components/ui/tooltip'
 
 const RootLayout = () => {
@@ -44,7 +45,7 @@ const RootLayout = () => {
       {import.meta.env.DEV && <TanStackRouterDevtools position="top-right" />}
       {import.meta.env.DEV && (
         // bottom-24 lifts it above the fixed player bar, which it would otherwise cover.
-        <div className="fab bottom-24">
+        <Fab className="bottom-24">
           <Tooltip tip="UI playground · dev builds only" position="left">
             <Link
               to="/playground"
@@ -54,7 +55,7 @@ const RootLayout = () => {
               <Blocks className="size-6" />
             </Link>
           </Tooltip>
-        </div>
+        </Fab>
       )}
     </>
   )

@@ -3,6 +3,8 @@ import { createFileRoute, Link, useRouter, type ErrorComponentProps } from '@tan
 import {
   fetchEpisodes,
   fetchShow,
+  formatBroadcastDate,
+  SOURCE_LABELS,
   type EpisodePage,
   type ShowEpisode
 } from '@renderer/lib/nts-shows'
@@ -11,7 +13,7 @@ import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Button } from '@renderer/components/ui/button'
 
-export const Route = createFileRoute('/_authed/shows/$showAlias')({
+export const Route = createFileRoute('/_authed/shows/$showAlias/')({
   loader: async ({ params, abortController }) => {
     const [show, firstPage] = await Promise.all([
       fetchShow(params.showAlias, abortController.signal),
@@ -23,11 +25,6 @@ export const Route = createFileRoute('/_authed/shows/$showAlias')({
   errorComponent: ShowError,
   component: ShowPage
 })
-
-const SOURCE_LABELS: Record<string, string> = {
-  soundcloud: 'SoundCloud',
-  mixcloud: 'Mixcloud'
-}
 
 function ShowPage() {
   const { show, firstPage } = Route.useLoaderData()
@@ -191,7 +188,13 @@ function EpisodeRow({ episode, showAlias, showName }: EpisodeRowProps) {
         )}
       </div>
       <div className="min-w-0">
-        <p className="truncate font-medium">{episode.title}</p>
+        <Link
+          to="/shows/$showAlias/episode/$episodeAlias"
+          params={{ showAlias, episodeAlias: episode.alias }}
+          className="link link-hover block truncate font-medium"
+        >
+          {episode.title}
+        </Link>
         <p className="truncate text-xs opacity-60">
           {date}
           {episode.location && ` · ${episode.location}`}
@@ -216,10 +219,6 @@ function EpisodeRow({ episode, showAlias, showName }: EpisodeRowProps) {
       </div>
     </li>
   )
-}
-
-function formatBroadcastDate(date: Date): string {
-  return date.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 function ShowError({ error }: ErrorComponentProps) {

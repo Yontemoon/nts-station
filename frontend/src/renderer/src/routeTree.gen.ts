@@ -16,7 +16,8 @@ import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedFavouritesRouteImport } from './routes/_authed/favourites'
 import { Route as AuthedLibraryRouteImport } from './routes/_authed/library'
 import { Route as AuthedPlaygroundRouteImport } from './routes/_authed/playground'
-import { Route as AuthedShowsShowAliasRouteImport } from './routes/_authed/shows/$showAlias'
+import { Route as AuthedShowsShowAliasIndexRouteImport } from './routes/_authed/shows/$showAlias/index'
+import { Route as AuthedShowsShowAliasEpisodeEpisodeAliasRouteImport } from './routes/_authed/shows/$showAlias/episode/$episodeAlias'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -52,11 +53,18 @@ const AuthedPlaygroundRoute = AuthedPlaygroundRouteImport.update({
   path: '/playground',
   getParentRoute: () => AuthedRoute,
 } as any)
-const AuthedShowsShowAliasRoute = AuthedShowsShowAliasRouteImport.update({
-  id: '/shows/$showAlias',
-  path: '/shows/$showAlias',
-  getParentRoute: () => AuthedRoute,
-} as any)
+const AuthedShowsShowAliasIndexRoute =
+  AuthedShowsShowAliasIndexRouteImport.update({
+    id: '/shows/$showAlias/',
+    path: '/shows/$showAlias/',
+    getParentRoute: () => AuthedRoute,
+  } as any)
+const AuthedShowsShowAliasEpisodeEpisodeAliasRoute =
+  AuthedShowsShowAliasEpisodeEpisodeAliasRouteImport.update({
+    id: '/shows/$showAlias/episode/$episodeAlias',
+    path: '/shows/$showAlias/episode/$episodeAlias',
+    getParentRoute: () => AuthedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
@@ -65,7 +73,8 @@ export interface FileRoutesByFullPath {
   '/favourites': typeof AuthedFavouritesRoute
   '/library': typeof AuthedLibraryRoute
   '/playground': typeof AuthedPlaygroundRoute
-  '/shows/$showAlias': typeof AuthedShowsShowAliasRoute
+  '/shows/$showAlias/': typeof AuthedShowsShowAliasIndexRoute
+  '/shows/$showAlias/episode/$episodeAlias': typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof AboutRoute
@@ -74,7 +83,8 @@ export interface FileRoutesByTo {
   '/library': typeof AuthedLibraryRoute
   '/playground': typeof AuthedPlaygroundRoute
   '/': typeof AuthedIndexRoute
-  '/shows/$showAlias': typeof AuthedShowsShowAliasRoute
+  '/shows/$showAlias': typeof AuthedShowsShowAliasIndexRoute
+  '/shows/$showAlias/episode/$episodeAlias': typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,7 +95,8 @@ export interface FileRoutesById {
   '/_authed/library': typeof AuthedLibraryRoute
   '/_authed/playground': typeof AuthedPlaygroundRoute
   '/_authed/': typeof AuthedIndexRoute
-  '/_authed/shows/$showAlias': typeof AuthedShowsShowAliasRoute
+  '/_authed/shows/$showAlias/': typeof AuthedShowsShowAliasIndexRoute
+  '/_authed/shows/$showAlias/episode/$episodeAlias': typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,7 +107,8 @@ export interface FileRouteTypes {
     | '/favourites'
     | '/library'
     | '/playground'
-    | '/shows/$showAlias'
+    | '/shows/$showAlias/'
+    | '/shows/$showAlias/episode/$episodeAlias'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
@@ -106,6 +118,7 @@ export interface FileRouteTypes {
     | '/playground'
     | '/'
     | '/shows/$showAlias'
+    | '/shows/$showAlias/episode/$episodeAlias'
   id:
     | '__root__'
     | '/_authed'
@@ -115,7 +128,8 @@ export interface FileRouteTypes {
     | '/_authed/library'
     | '/_authed/playground'
     | '/_authed/'
-    | '/_authed/shows/$showAlias'
+    | '/_authed/shows/$showAlias/'
+    | '/_authed/shows/$showAlias/episode/$episodeAlias'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -175,11 +189,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPlaygroundRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/shows/$showAlias': {
-      id: '/_authed/shows/$showAlias'
+    '/_authed/shows/$showAlias/': {
+      id: '/_authed/shows/$showAlias/'
       path: '/shows/$showAlias'
-      fullPath: '/shows/$showAlias'
-      preLoaderRoute: typeof AuthedShowsShowAliasRouteImport
+      fullPath: '/shows/$showAlias/'
+      preLoaderRoute: typeof AuthedShowsShowAliasIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/shows/$showAlias/episode/$episodeAlias': {
+      id: '/_authed/shows/$showAlias/episode/$episodeAlias'
+      path: '/shows/$showAlias/episode/$episodeAlias'
+      fullPath: '/shows/$showAlias/episode/$episodeAlias'
+      preLoaderRoute: typeof AuthedShowsShowAliasEpisodeEpisodeAliasRouteImport
       parentRoute: typeof AuthedRoute
     }
   }
@@ -190,7 +211,8 @@ interface AuthedRouteChildren {
   AuthedLibraryRoute: typeof AuthedLibraryRoute
   AuthedPlaygroundRoute: typeof AuthedPlaygroundRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
-  AuthedShowsShowAliasRoute: typeof AuthedShowsShowAliasRoute
+  AuthedShowsShowAliasIndexRoute: typeof AuthedShowsShowAliasIndexRoute
+  AuthedShowsShowAliasEpisodeEpisodeAliasRoute: typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -198,7 +220,9 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedLibraryRoute: AuthedLibraryRoute,
   AuthedPlaygroundRoute: AuthedPlaygroundRoute,
   AuthedIndexRoute: AuthedIndexRoute,
-  AuthedShowsShowAliasRoute: AuthedShowsShowAliasRoute,
+  AuthedShowsShowAliasIndexRoute: AuthedShowsShowAliasIndexRoute,
+  AuthedShowsShowAliasEpisodeEpisodeAliasRoute:
+    AuthedShowsShowAliasEpisodeEpisodeAliasRoute,
 }
 
 const AuthedRouteWithChildren =

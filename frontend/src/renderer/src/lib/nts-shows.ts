@@ -64,6 +64,15 @@ export type EpisodePage = {
 
 export const EPISODE_PAGE_SIZE = 24
 
+export const SOURCE_LABELS: Record<string, string> = {
+  soundcloud: 'SoundCloud',
+  mixcloud: 'Mixcloud'
+}
+
+export function formatBroadcastDate(date: Date): string {
+  return date.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 // NTS returns "" for unset text fields, which would otherwise render as empty rows.
 function clean(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim()

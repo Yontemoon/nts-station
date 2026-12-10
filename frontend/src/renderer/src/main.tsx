@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
-import { RouterProvider, createRouter } from '@tanstack/react-router'
+import { RouterProvider, createHashHistory, createRouter } from '@tanstack/react-router'
 import './app.css'
 import { useAuth } from './stores/auth/auth'
 import { PageLoader } from './components/page-loader'
@@ -8,7 +8,13 @@ import { SplashScreen } from './components/splash-screen'
 
 import { routeTree } from './routeTree.gen'
 
-const router = createRouter({ routeTree, defaultPendingComponent: PageLoader })
+const router = createRouter({
+  routeTree,
+  // The packaged app opens index.html from disk, so the URL's path is a file location rather
+  // than a route. Keeping the route after the # works there and on the dev server.
+  history: createHashHistory(),
+  defaultPendingComponent: PageLoader
+})
 
 // Re-run route guards whenever auth changes, so signing out (or the session
 // expiring) immediately bounces protected pages to /signin.

@@ -9,6 +9,7 @@ import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
 import { useAuth } from '@renderer/stores/auth'
 import { Sidebar } from '@renderer/components/sidebar'
 import { TitleBar } from '@renderer/components/title-bar'
+import { Toaster } from '@renderer/components/toaster'
 import { Blocks } from 'lucide-react'
 import { Fab } from '@renderer/components/ui/fab'
 import { Tooltip } from '@renderer/components/ui/tooltip'
@@ -34,6 +35,7 @@ const RootLayout = () => {
         {/* Fixed so the centred sign-in card isn't pushed down by the strip. */}
         <TitleBar className="fixed inset-x-0 top-0" />
         <Outlet />
+        <Toaster />
       </>
     )
   }
@@ -53,6 +55,7 @@ const RootLayout = () => {
         </main>
       </div>
       <PlayerBar />
+      <Toaster />
       {import.meta.env.DEV && (
         <TanStackRouterDevtools
           position="top-right"

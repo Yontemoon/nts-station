@@ -5,6 +5,41 @@
   logs: true;
 }
 
+/* The launch animation (<SplashScreen />). `both` holds each element's first frame through its
+   delay. The splash is removed when splash-out ends, so that sets the total length: 1.5s. */
+@theme {
+  --animate-splash-bar: splash-bar 0.9s ease-in-out both;
+  --animate-splash-title: splash-title 0.5s ease-out 0.3s both;
+  --animate-splash-out: splash-out 0.35s ease-in 1.15s both;
+
+  /* Ends at the bar's own resting height, set where it's used. */
+  @keyframes splash-bar {
+    0% {
+      scale: 1 0;
+    }
+    40% {
+      scale: 1 1;
+    }
+    70% {
+      scale: 1 0.35;
+    }
+  }
+
+  @keyframes splash-title {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes splash-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
 /* The window has no native title bar, so Electron only lets the user drag it by
    areas that opt in. Controls inside a drag area must opt back out to stay clickable. */
 @utility app-drag {

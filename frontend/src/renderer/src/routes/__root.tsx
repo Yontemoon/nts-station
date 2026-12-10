@@ -7,6 +7,7 @@ import { startLivePolling } from '@renderer/stores/live/live'
 import { startWindowSync, useWindow } from '@renderer/stores/window/window'
 import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
 import { useAuth } from '@renderer/stores/auth/auth'
+import { AccountMenu } from '@renderer/components/account-menu'
 import { Sidebar } from '@renderer/components/sidebar'
 import { TitleBar } from '@renderer/components/title-bar'
 import { Toaster } from '@renderer/components/toaster'
@@ -50,7 +51,9 @@ const RootLayout = () => {
         {/* pb-24 keeps content clear of the fixed player bar */}
         <main className="min-w-0 flex-1 pb-24">
           {/* Sticky and opaque so scrolled content never shows behind the window controls. */}
-          <TitleBar className="sticky top-0 z-20 bg-base-100" />
+          <TitleBar className="sticky top-0 z-20 flex items-center justify-end bg-base-100 pr-window-controls">
+            <AccountMenu />
+          </TitleBar>
           <Outlet />
         </main>
       </div>

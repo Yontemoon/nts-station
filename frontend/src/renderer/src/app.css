@@ -14,3 +14,11 @@
 @utility app-no-drag {
   -webkit-app-region: no-drag;
 }
+
+/* Keeps the right end of the title strip clear of the Windows/Linux window buttons. Electron only
+   sets these variables where it draws the buttons over the page, so on macOS this is the plain gap. */
+@utility pr-window-controls {
+  padding-right: calc(
+    100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 0.75rem
+  );
+}

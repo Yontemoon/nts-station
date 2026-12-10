@@ -39,7 +39,9 @@ function Modal({
     else if (!open && dialog.open) dialog.close()
   }, [open])
 
-  const classes = ['modal', POSITIONS[position], className].filter(Boolean).join(' ')
+  // A dialog covers the window but still inherits dragging from its DOM parent, so one rendered
+  // inside the title strip would have its clicks taken as window drags. app-no-drag opts out.
+  const classes = ['modal app-no-drag', POSITIONS[position], className].filter(Boolean).join(' ')
 
   return (
     // onClose fires for every way the dialog shuts (Esc, backdrop, close()), keeping `open` in sync.

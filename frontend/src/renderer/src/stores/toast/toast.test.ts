@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useToast } from './toast'
+import { toast, useToast } from './toast'
 
 const ids = (): number[] => useToast.getState().toasts.map((t) => t.id)
 
@@ -63,5 +63,29 @@ describe('toast store', () => {
   it('drops the oldest past five toasts', () => {
     const shown = Array.from({ length: 6 }, (_, i) => useToast.getState().show(`t${i}`))
     expect(ids()).toEqual(shown.slice(1))
+  })
+
+  it('dismisses only the toast asked for', () => {
+    const first = useToast.getState().show('first')
+    const second = useToast.getState().show('second')
+    useToast.getState().dismiss(first)
+    expect(ids()).toEqual([second])
+  })
+
+  it('clears every toast and its countdown', () => {
+    useToast.getState().show('a')
+    useToast.getState().show('b', { duration: 0 })
+    useToast.getState().clear()
+    expect(ids()).toEqual([])
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('toast() adds to the same store, using the default variant unless given one', () => {
+    toast('plain')
+    toast('saved', { variant: 'success' })
+    expect(useToast.getState().toasts).toMatchObject([
+      { message: 'plain', variant: 'default' },
+      { message: 'saved', variant: 'success' }
+    ])
   })
 })

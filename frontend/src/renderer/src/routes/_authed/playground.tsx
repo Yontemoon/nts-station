@@ -14,7 +14,7 @@ import { Modal } from '@renderer/components/ui/modal'
 import { Range } from '@renderer/components/ui/range'
 import { Toast, ToastMessage } from '@renderer/components/ui/toast'
 import { Tooltip } from '@renderer/components/ui/tooltip'
-import { useToast } from '@renderer/stores/toast'
+import { useToast } from '@renderer/stores/toast/toast'
 
 // File-based routing always registers this route, so production builds bounce away from it.
 export const Route = createFileRoute('/_authed/playground')({

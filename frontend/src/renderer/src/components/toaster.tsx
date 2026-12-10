@@ -1,6 +1,6 @@
 import { useEffect, useRef, type FocusEvent } from 'react'
 import { Toast, ToastMessage } from '@renderer/components/ui/toast'
-import { useToast } from '@renderer/stores/toast'
+import { useToast } from '@renderer/stores/toast/toast'
 
 const TOASTER_SELECTOR = '[data-toaster]'
 

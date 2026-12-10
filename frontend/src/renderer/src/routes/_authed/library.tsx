@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { fetchEpisode, type ShowEpisode } from '@renderer/lib/nts-shows'
-import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library'
+import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Trash2 } from 'lucide-react'
 import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'

@@ -8,8 +8,8 @@ import {
   type EpisodePage,
   type ShowEpisode
 } from '@renderer/lib/nts-shows'
-import type { EpisodeTrack } from '@renderer/stores/player'
-import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
+import type { EpisodeTrack } from '@renderer/stores/player/player.types'
+import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Button } from '@renderer/components/ui/button'
 import { Loader } from '@renderer/components/ui/loader'

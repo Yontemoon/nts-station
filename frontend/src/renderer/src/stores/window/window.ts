@@ -1,14 +1,6 @@
 import { create } from 'zustand'
-import type { WindowMode } from '../../../preload/index.d'
-import { isSignedIn } from './auth'
-
-type TWindowStore = {
-  mode: WindowMode
-  isFullScreen: boolean
-  setMode: (mode: WindowMode) => void
-  toggleMini: () => void
-  toggleFullScreen: () => void
-}
+import { isSignedIn } from '../auth/auth'
+import type { TWindowStore } from './window.types'
 
 const useWindow = create<TWindowStore>((_set, get) => ({
   mode: 'full',

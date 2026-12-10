@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { ensureSessionLoaded, isSignedIn, useAuth } from '@renderer/stores/auth'
+import { ensureSessionLoaded, isSignedIn, useAuth } from '@renderer/stores/auth/auth'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardTitle } from '@renderer/components/ui/card'
 import { Fieldset, FieldsetLabel } from '@renderer/components/ui/fieldset'

@@ -1,4 +1,4 @@
-import { useWindow } from '@renderer/stores/window'
+import { useWindow } from '@renderer/stores/window/window'
 
 // Stands in for the hidden native title bar: the window is dragged by this strip,
 // and the OS window controls are drawn on top of it. h-10 must match

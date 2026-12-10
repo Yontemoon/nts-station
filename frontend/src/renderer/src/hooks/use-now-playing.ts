@@ -1,5 +1,5 @@
-import { usePlayer } from '@renderer/stores/player'
-import { useLive } from '@renderer/stores/live'
+import { usePlayer } from '@renderer/stores/player/player'
+import { useLive } from '@renderer/stores/live/live'
 import { formatTimeRange, type ChannelId } from '@renderer/lib/nts'
 
 type NowPlaying = {

@@ -1,5 +1,5 @@
-import { usePlayer } from '@renderer/stores/player'
-import { useWindow } from '@renderer/stores/window'
+import { usePlayer } from '@renderer/stores/player/player'
+import { useWindow } from '@renderer/stores/window/window'
 import { useNowPlaying } from '@renderer/hooks/use-now-playing'
 import type { ChannelId } from '@renderer/lib/nts'
 import { Maximize2 } from 'lucide-react'

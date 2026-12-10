@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
-import { ensureSessionLoaded, isSignedIn } from '@renderer/stores/auth'
+import { ensureSessionLoaded, isSignedIn } from '@renderer/stores/auth/auth'
 
 /**
  * Pathless layout: every route under routes/_authed/ requires an NTS login.

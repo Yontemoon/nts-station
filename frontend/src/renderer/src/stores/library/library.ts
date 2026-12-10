@@ -1,6 +1,7 @@
 import { create } from 'zustand'
-import type { DownloadJob, LibraryItem } from '../../../preload/index.d'
-import { toast } from './toast'
+import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
+import { toast } from '../toast/toast'
+import type { TLibraryStore } from './library.types'
 
 const POLL_MS = 2000
 
@@ -13,21 +14,6 @@ const ACTIVE_STATUSES: DownloadJob['status'][] = [
 
 const episodeId = (showAlias: string, episodeAlias: string): string =>
   `${showAlias}/${episodeAlias}`
-
-type TLibraryStore = {
-  items: LibraryItem[]
-  /** Keyed by episodeId for quick "is this saved?" checks. */
-  saved: Set<string>
-  /** Latest job per episode, keyed by episodeId. */
-  jobs: Record<string, DownloadJob>
-  subscriptions: Set<string>
-  loaded: boolean
-  error: string | null
-  refresh: () => Promise<void>
-  download: (showAlias: string, episodeAlias: string) => Promise<void>
-  remove: (showAlias: string, episodeAlias: string) => Promise<void>
-  setSubscribed: (showAlias: string, subscribed: boolean) => Promise<void>
-}
 
 let pollTimer: ReturnType<typeof setTimeout> | null = null
 

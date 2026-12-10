@@ -1,14 +1,8 @@
 import { create } from 'zustand'
-import { fetchLive, type ChannelId, type LiveChannel } from '@renderer/lib/nts'
+import { fetchLive } from '@renderer/lib/nts'
+import type { TLiveStore } from './live.types'
 
 const POLL_MS = 60_000
-
-type TLiveStore = {
-  channels: Partial<Record<ChannelId, LiveChannel>>
-  error: string | null
-  lastUpdated: Date | null
-  refresh: () => Promise<void>
-}
 
 const useLive = create<TLiveStore>((set) => ({
   channels: {},

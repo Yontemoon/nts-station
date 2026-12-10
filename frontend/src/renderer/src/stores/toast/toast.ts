@@ -1,33 +1,10 @@
 import { create } from 'zustand'
-import type { ToastMessage } from '@renderer/components/ui/toast'
+import type { ToastOptions, TToastStore } from './toast.types'
 
 const DEFAULT_DURATION_MS = 4_000
 // Older toasts are dropped past this so a burst of errors can't fill the screen.
 const MAX_TOASTS = 5
 const MIN_RESUME_MS = 1_000
-
-type ToastVariant = NonNullable<Parameters<typeof ToastMessage>[0]['variant']>
-
-type ToastItem = {
-  id: number
-  message: string
-  variant: ToastVariant
-}
-
-type ToastOptions = {
-  variant?: ToastVariant
-  // 0 keeps the toast until it's dismissed.
-  duration?: number
-}
-
-type TToastStore = {
-  toasts: ToastItem[]
-  show: (message: string, options?: ToastOptions) => number
-  dismiss: (id: number) => void
-  clear: () => void
-  // Freezes every auto-dismiss countdown, e.g. while the user is hovering or focused on a toast.
-  setPaused: (paused: boolean) => void
-}
 
 type Countdown = {
   remaining: number
@@ -99,4 +76,3 @@ function toast(message: string, options?: ToastOptions): number {
 }
 
 export { useToast, toast }
-export type { ToastItem, ToastOptions, ToastVariant }

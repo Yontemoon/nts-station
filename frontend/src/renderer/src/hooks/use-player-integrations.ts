@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { usePlayer } from '@renderer/stores/player'
-import { useWindow } from '@renderer/stores/window'
+import { usePlayer } from '@renderer/stores/player/player'
+import { useWindow } from '@renderer/stores/window/window'
 import { useNowPlaying } from './use-now-playing'
 
 const SEEK_STEP_SECONDS = 15

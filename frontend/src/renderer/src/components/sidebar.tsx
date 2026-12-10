@@ -1,16 +1,21 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Heart, Info, Library, LogOut, Radio, type LucideIcon } from 'lucide-react'
+import { CirclePlay, Heart, Info, Library, LogOut, Radio, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@renderer/stores/auth/auth'
 import { Button } from '@renderer/components/ui/button'
 import { Modal } from '@renderer/components/ui/modal'
 import { TitleBar } from '@renderer/components/title-bar'
 
-type NavItem = { to: '/' | '/favourites' | '/library' | '/about'; label: string; icon: LucideIcon }
+type NavItem = {
+  to: '/' | '/favourites' | '/in-progress' | '/library' | '/about'
+  label: string
+  icon: LucideIcon
+}
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Live', icon: Radio },
   { to: '/favourites', label: 'Favourites', icon: Heart },
+  { to: '/in-progress', label: 'In progress', icon: CirclePlay },
   { to: '/library', label: 'Library', icon: Library },
   { to: '/about', label: 'About', icon: Info }
 ]

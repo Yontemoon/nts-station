@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { fetchEpisode, type ShowEpisode } from '@renderer/lib/nts-shows'
-import { episodeId } from '@renderer/lib/episode-id'
+import { useEpisodeMetadata } from '@renderer/hooks/use-episode-metadata'
 import { ACTIVE_STATUSES, useLibrary } from '@renderer/stores/library/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Trash2 } from 'lucide-react'
@@ -13,20 +12,6 @@ import { PageLoader } from '@renderer/components/page-loader'
 export const Route = createFileRoute('/_authed/library')({
   component: Library
 })
-
-// The bucket only knows aliases; titles and artwork come from NTS and are cached
-// for the session so revisiting the page doesn't refetch every episode.
-const metadataCache = new Map<string, Promise<ShowEpisode | null>>()
-
-function episodeMetadata(item: LibraryItem): Promise<ShowEpisode | null> {
-  const id = episodeId(item.showAlias, item.episodeAlias)
-  let pending = metadataCache.get(id)
-  if (!pending) {
-    pending = fetchEpisode(item.showAlias, item.episodeAlias).catch(() => null)
-    metadataCache.set(id, pending)
-  }
-  return pending
-}
 
 function Library() {
   const { items, jobs, loaded, error, refresh } = useLibrary()
@@ -89,16 +74,8 @@ function Library() {
 
 function LibraryRow({ item }: { item: LibraryItem }) {
   const remove = useLibrary((s) => s.remove)
-  const [meta, setMeta] = useState<ShowEpisode | null | undefined>(undefined)
+  const meta = useEpisodeMetadata(item.showAlias, item.episodeAlias)
   const [removing, setRemoving] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    void episodeMetadata(item).then((m) => !cancelled && setMeta(m))
-    return () => {
-      cancelled = true
-    }
-  }, [item])
 
   const title = meta?.title ?? item.episodeAlias
   const date = meta ? formatDate(meta.broadcast) : null

@@ -8,6 +8,8 @@ type NowPlaying = {
   title: string
   subtitle?: string
   artwork?: string
+  /** Unset for live radio: a broadcast's episode is still pending on NTS while it airs. */
+  episode?: { showAlias: string; episodeAlias: string }
 }
 
 function useNowPlaying(): NowPlaying | null {
@@ -19,8 +21,15 @@ function useNowPlaying(): NowPlaying | null {
   if (!source) return null
 
   if (source.kind === 'episode') {
-    const { title, subtitle, artwork } = source.track
-    return { isLive: false, channel: null, title, subtitle, artwork }
+    const { title, subtitle, artwork, showAlias, episodeAlias } = source.track
+    return {
+      isLive: false,
+      channel: null,
+      title,
+      subtitle,
+      artwork,
+      episode: { showAlias, episodeAlias }
+    }
   }
 
   return {

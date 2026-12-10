@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { usePlayer } from '@renderer/stores/player/player'
 import type { PlayerStatus } from '@renderer/stores/player/player.types'
 import { useWindow } from '@renderer/stores/window/window'
@@ -45,8 +46,36 @@ function PlayerBar() {
               </span>
             )}
           </div>
-          <div className="truncate font-semibold">{now?.title ?? 'Pick a channel'}</div>
-          {now?.subtitle && <div className="truncate text-xs opacity-60">{now.subtitle}</div>}
+          <div className="truncate font-semibold">
+            {now?.episode ? (
+              <Link
+                to="/shows/$showAlias"
+                params={{ showAlias: now.episode.showAlias }}
+                className="link-hover"
+                title="Go to show"
+              >
+                {now.title}
+              </Link>
+            ) : (
+              (now?.title ?? 'Pick a channel')
+            )}
+          </div>
+          {now?.subtitle && (
+            <div className="truncate text-xs opacity-60">
+              {now.episode ? (
+                <Link
+                  to="/shows/$showAlias/episode/$episodeAlias"
+                  params={now.episode}
+                  className="link-hover"
+                  title="Go to episode"
+                >
+                  {now.subtitle}
+                </Link>
+              ) : (
+                now.subtitle
+              )}
+            </div>
+          )}
         </div>
       </div>
 

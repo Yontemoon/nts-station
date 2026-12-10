@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { STREAM_URLS, type ChannelId } from '@renderer/lib/nts'
-import { isSignedIn, useAuth } from '@renderer/stores/auth'
+import { STREAM_URLS } from '@renderer/lib/nts'
+import { isSignedIn, useAuth } from '@renderer/stores/auth/auth'
+import type { EpisodeTrack, TPlayerStore } from './player.types'
 
 // One audio element for the whole app. It lives outside React, so route
 // changes, re-renders, and mini mode never interrupt playback.
@@ -19,40 +20,6 @@ let retriedCurrentEpisode = false
 // Resuming on an expired URL fails, so resume fetches a new URL when the old one is about to expire.
 let episodeUrlExpiresAt = 0
 const URL_EXPIRY_MARGIN_MS = 60_000
-
-type EpisodeTrack = {
-  showAlias: string
-  episodeAlias: string
-  title: string
-  subtitle?: string
-  artwork?: string
-}
-
-type PlayerSource = { kind: 'live'; channel: ChannelId } | { kind: 'episode'; track: EpisodeTrack }
-
-type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error'
-
-type TPlayerStore = {
-  source: PlayerSource | null
-  /** Remembered so Play from the tray or media keys has something to start. */
-  lastChannel: ChannelId
-  status: PlayerStatus
-  error: string | null
-  currentTime: number
-  duration: number | null
-  volume: number // 0..1
-  muted: boolean
-  play: (channel: ChannelId) => Promise<void>
-  playEpisode: (track: EpisodeTrack, startAt?: number) => Promise<void>
-  pause: () => void
-  resume: () => Promise<void>
-  stop: () => void
-  toggle: () => Promise<void>
-  seek: (seconds: number) => void
-  seekBy: (delta: number) => void
-  setVolume: (volume: number) => void
-  toggleMute: () => void
-}
 
 function isSameTrack(a: EpisodeTrack, b: { showAlias: string; episodeAlias: string }): boolean {
   return a.showAlias === b.showAlias && a.episodeAlias === b.episodeAlias
@@ -171,6 +138,8 @@ const usePlayer = create<TPlayerStore>()(
 
       pause: () => {
         if (get().source?.kind !== 'episode') return get().stop()
+        // Cancels a URL lookup still in flight, which would otherwise start playing when it lands.
+        ++loadToken
         audio.pause()
         set({ status: 'paused' })
       },
@@ -274,4 +243,3 @@ useAuth.subscribe((state) => {
 })
 
 export { isSameTrack, usePlayer }
-export type { EpisodeTrack, PlayerSource, PlayerStatus }

@@ -1,5 +1,6 @@
-import { usePlayer, isSameTrack, type EpisodeTrack } from '@renderer/stores/player'
-import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library'
+import { usePlayer, isSameTrack } from '@renderer/stores/player/player'
+import type { EpisodeTrack } from '@renderer/stores/player/player.types'
+import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library/library'
 import { Download, Pause, Play } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { downloadStage, stageSummary } from '@renderer/lib/download-stage'

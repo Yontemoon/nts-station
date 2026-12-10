@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useLive } from '@renderer/stores/live'
-import { usePlayer } from '@renderer/stores/player'
+import { useLive } from '@renderer/stores/live/live'
+import { usePlayer } from '@renderer/stores/player/player'
 import { formatTimeRange, type ChannelId } from '@renderer/lib/nts'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardActions, CardTitle } from '@renderer/components/ui/card'

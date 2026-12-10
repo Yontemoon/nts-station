@@ -12,7 +12,9 @@ import { List, ListHeader, ListRow } from '@renderer/components/ui/list'
 import { Loader } from '@renderer/components/ui/loader'
 import { Modal } from '@renderer/components/ui/modal'
 import { Range } from '@renderer/components/ui/range'
+import { Toast, ToastMessage } from '@renderer/components/ui/toast'
 import { Tooltip } from '@renderer/components/ui/tooltip'
+import { useToast } from '@renderer/stores/toast/toast'
 
 // File-based routing always registers this route, so production builds bounce away from it.
 export const Route = createFileRoute('/_authed/playground')({
@@ -84,6 +86,15 @@ const LOADER_VARIANTS: Prop<typeof Loader, 'variant'>[] = [
   'secondary',
   'accent',
   'neutral',
+  'error'
+]
+const TOAST_HORIZONTAL: Prop<typeof Toast, 'horizontal'>[] = ['start', 'center', 'end']
+const TOAST_VERTICAL: Prop<typeof Toast, 'vertical'>[] = ['top', 'middle', 'bottom']
+const TOAST_VARIANTS: Prop<typeof ToastMessage, 'variant'>[] = [
+  'default',
+  'info',
+  'success',
+  'warning',
   'error'
 ]
 const MODAL_POSITIONS: Prop<typeof Modal, 'position'>[] = [
@@ -252,6 +263,42 @@ function Playground() {
         </Row>
       </Section>
 
+      <Section title="Toast">
+        <p className="text-sm opacity-60">
+          Real toasts are fixed to the window; these are pinned inside their boxes with{' '}
+          <code>absolute</code>.
+        </p>
+        <Row label="position">
+          {TOAST_VERTICAL.flatMap((v) =>
+            TOAST_HORIZONTAL.map((h) => (
+              <div
+                key={`${v}-${h}`}
+                className="relative h-40 w-56 rounded-box border border-base-300 p-2 text-xs opacity-80"
+              >
+                {v} · {h}
+                <Toast vertical={v} horizontal={h} className="absolute">
+                  <ToastMessage variant="info" className="py-2 text-xs">
+                    Saved
+                  </ToastMessage>
+                </Toast>
+              </div>
+            ))
+          )}
+        </Row>
+        <ToastStoreDemo />
+        <Row label="variant (stacked)">
+          <div className="relative h-80 w-80 rounded-box border border-base-300">
+            <Toast className="absolute">
+              {TOAST_VARIANTS.map((v) => (
+                <ToastMessage key={v} variant={v}>
+                  {v} message
+                </ToastMessage>
+              ))}
+            </Toast>
+          </div>
+        </Row>
+      </Section>
+
       <Section title="Tooltip">
         <Row label="variant (hover)">
           {TOOLTIP_VARIANTS.map((v) => (
@@ -348,6 +395,29 @@ function ListDemo({ boxed }: { boxed?: boolean }) {
         </ListRow>
       ))}
     </List>
+  )
+}
+
+// Unlike the static demos, these go through the real store and show up in the app's Toaster.
+function ToastStoreDemo() {
+  const show = useToast((s) => s.show)
+  const clear = useToast((s) => s.clear)
+  const count = useToast((s) => s.toasts.length)
+
+  return (
+    <Row label="store (click to show; auto-dismisses after 4s)">
+      {TOAST_VARIANTS.map((v) => (
+        <Button key={v} variant="outline" onClick={() => show(`${v} toast`, { variant: v })}>
+          {v}
+        </Button>
+      ))}
+      <Button variant="outline" onClick={() => show('Stays until dismissed', { duration: 0 })}>
+        sticky
+      </Button>
+      <Button variant="ghost" onClick={clear} disabled={count === 0}>
+        clear ({count})
+      </Button>
+    </Row>
   )
 }
 

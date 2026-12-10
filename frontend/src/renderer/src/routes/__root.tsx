@@ -3,12 +3,13 @@ import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { PlayerBar } from '@renderer/components/player-bar'
 import { MiniPlayer } from '@renderer/components/mini-player'
-import { startLivePolling } from '@renderer/stores/live'
-import { startWindowSync, useWindow } from '@renderer/stores/window'
+import { startLivePolling } from '@renderer/stores/live/live'
+import { startWindowSync, useWindow } from '@renderer/stores/window/window'
 import { usePlayerIntegrations } from '@renderer/hooks/use-player-integrations'
-import { useAuth } from '@renderer/stores/auth'
+import { useAuth } from '@renderer/stores/auth/auth'
 import { Sidebar } from '@renderer/components/sidebar'
 import { TitleBar } from '@renderer/components/title-bar'
+import { Toaster } from '@renderer/components/toaster'
 import { Blocks } from 'lucide-react'
 import { Fab } from '@renderer/components/ui/fab'
 import { Tooltip } from '@renderer/components/ui/tooltip'
@@ -34,6 +35,7 @@ const RootLayout = () => {
         {/* Fixed so the centred sign-in card isn't pushed down by the strip. */}
         <TitleBar className="fixed inset-x-0 top-0" />
         <Outlet />
+        <Toaster />
       </>
     )
   }
@@ -53,6 +55,7 @@ const RootLayout = () => {
         </main>
       </div>
       <PlayerBar />
+      <Toaster />
       {import.meta.env.DEV && (
         <TanStackRouterDevtools
           position="top-right"

@@ -6,8 +6,8 @@ import {
   useRouterState,
   type ErrorComponentProps
 } from '@tanstack/react-router'
-import { useAuth } from '@renderer/stores/auth'
-import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library'
+import { useAuth } from '@renderer/stores/auth/auth'
+import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import type { FavouriteShow } from '../../../../preload/index.d'
 import { Button } from '@renderer/components/ui/button'

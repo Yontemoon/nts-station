@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import './app.css'
-import { useAuth } from './stores/auth'
+import { useAuth } from './stores/auth/auth'
 import { PageLoader } from './components/page-loader'
 
 import { routeTree } from './routeTree.gen'

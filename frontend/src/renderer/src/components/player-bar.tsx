@@ -1,5 +1,6 @@
-import { usePlayer, type PlayerStatus } from '@renderer/stores/player'
-import { useWindow } from '@renderer/stores/window'
+import { usePlayer } from '@renderer/stores/player/player'
+import type { PlayerStatus } from '@renderer/stores/player/player.types'
+import { useWindow } from '@renderer/stores/window/window'
 import { formatClock, useNowPlaying } from '@renderer/hooks/use-now-playing'
 import {
   Maximize,

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Heart, Info, Library, LogOut, Radio, type LucideIcon } from 'lucide-react'
-import { useAuth } from '@renderer/stores/auth'
+import { useAuth } from '@renderer/stores/auth/auth'
 import { Button } from '@renderer/components/ui/button'
 import { Modal } from '@renderer/components/ui/modal'
 import { TitleBar } from '@renderer/components/title-bar'

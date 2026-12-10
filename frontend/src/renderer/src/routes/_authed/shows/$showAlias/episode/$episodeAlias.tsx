@@ -6,10 +6,11 @@ import {
   formatBroadcastDate,
   SOURCE_LABELS
 } from '@renderer/lib/nts-shows'
-import { isSameTrack, usePlayer, type EpisodeTrack } from '@renderer/stores/player'
+import { isSameTrack, usePlayer } from '@renderer/stores/player/player'
+import type { EpisodeTrack } from '@renderer/stores/player/player.types'
 import { formatClock } from '@renderer/hooks/use-now-playing'
 import type { TracklistTrack } from '../../../../../../../preload/index.d'
-import { ensureLibraryLoaded } from '@renderer/stores/library'
+import { ensureLibraryLoaded } from '@renderer/stores/library/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Button } from '@renderer/components/ui/button'
 

@@ -1,5 +1,7 @@
 import { create } from 'zustand'
-import type { DownloadJob, LibraryItem } from '../../../preload/index.d'
+import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
+import { toast } from '../toast/toast'
+import type { TLibraryStore } from './library.types'
 
 const POLL_MS = 2000
 
@@ -13,22 +15,9 @@ const ACTIVE_STATUSES: DownloadJob['status'][] = [
 const episodeId = (showAlias: string, episodeAlias: string): string =>
   `${showAlias}/${episodeAlias}`
 
-type TLibraryStore = {
-  items: LibraryItem[]
-  /** Keyed by episodeId for quick "is this saved?" checks. */
-  saved: Set<string>
-  /** Latest job per episode, keyed by episodeId. */
-  jobs: Record<string, DownloadJob>
-  subscriptions: Set<string>
-  loaded: boolean
-  error: string | null
-  refresh: () => Promise<void>
-  download: (showAlias: string, episodeAlias: string) => Promise<void>
-  remove: (showAlias: string, episodeAlias: string) => Promise<void>
-  setSubscribed: (showAlias: string, subscribed: boolean) => Promise<void>
-}
-
 let pollTimer: ReturnType<typeof setTimeout> | null = null
+// Remembered so a poll that recovers clears only its own error, not one from another action.
+let pollError: string | null = null
 
 function hasActiveJobs(jobs: Record<string, DownloadJob>): boolean {
   return Object.values(jobs).some((j) => ACTIVE_STATUSES.includes(j.status))
@@ -42,6 +31,21 @@ function indexJobs(jobs: DownloadJob[]): Record<string, DownloadJob> {
     byEpisode[id] ??= job
   }
   return byEpisode
+}
+
+function announceReady(job: DownloadJob): void {
+  toast(`Saved to your library: ${job.title ?? job.episodeAlias}`, { variant: 'success' })
+}
+
+// Only jobs we already knew about and saw in progress count, so the first load
+// doesn't toast every episode that was downloaded in an earlier session.
+function newlyReady(
+  before: Record<string, DownloadJob>,
+  after: Record<string, DownloadJob>
+): DownloadJob[] {
+  return Object.entries(after)
+    .filter(([id, job]) => job.status === 'ready' && before[id] && before[id].status !== 'ready')
+    .map(([, job]) => job)
 }
 
 function setItems(items: LibraryItem[]): Pick<TLibraryStore, 'items' | 'saved'> {
@@ -63,6 +67,7 @@ const useLibrary = create<TLibraryStore>((set, get) => ({
       window.api.subscriptions.list()
     ])
     const error = [library, jobs, subs].find((r) => !r.ok)
+    if (jobs.ok) newlyReady(get().jobs, indexJobs(jobs.data)).forEach(announceReady)
     set({
       ...(library.ok ? setItems(library.data) : {}),
       ...(jobs.ok ? { jobs: indexJobs(jobs.data) } : {}),
@@ -83,8 +88,10 @@ const useLibrary = create<TLibraryStore>((set, get) => ({
       jobs: { ...s.jobs, [episodeId(showAlias, episodeAlias)]: res.data },
       error: null
     }))
-    if (res.data.status === 'ready') await get().refresh()
-    else schedulePoll()
+    if (res.data.status === 'ready') {
+      announceReady(res.data)
+      await get().refresh()
+    } else schedulePoll()
   },
 
   remove: async (showAlias, episodeAlias) => {
@@ -125,14 +132,19 @@ function schedulePoll(): void {
     const before = useLibrary.getState().jobs
     const res = await window.api.downloads.list()
     if (!res.ok) {
+      pollError = res.error
       useLibrary.setState({ error: res.error })
+      // Keep going through a network blip, but retrying can't bring back a lost session.
+      if (!res.signedOut) schedulePoll()
       return
     }
     const jobs = indexJobs(res.data)
-    const finished = Object.entries(jobs).some(
-      ([id, job]) => job.status === 'ready' && before[id] && before[id].status !== 'ready'
-    )
-    useLibrary.setState({ jobs })
+    const finished = newlyReady(before, jobs).length > 0
+    // Compared with the current jobs, not `before`: a refresh may have finished during the
+    // request and already announced these.
+    newlyReady(useLibrary.getState().jobs, jobs).forEach(announceReady)
+    useLibrary.setState((s) => ({ jobs, error: s.error === pollError ? null : s.error }))
+    pollError = null
     if (finished) await useLibrary.getState().refresh()
     else schedulePoll()
   }, POLL_MS)

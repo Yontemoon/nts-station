@@ -4,6 +4,7 @@ import { RouterProvider, createRouter } from '@tanstack/react-router'
 import './app.css'
 import { useAuth } from './stores/auth'
 import { PageLoader } from './components/page-loader'
+import { SplashScreen } from './components/splash-screen'
 
 import { routeTree } from './routeTree.gen'
 
@@ -27,6 +28,7 @@ if (!rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <RouterProvider router={router} />
+      <SplashScreen />
     </StrictMode>
   )
 }

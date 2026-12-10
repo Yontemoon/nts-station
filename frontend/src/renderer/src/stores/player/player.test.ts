@@ -18,8 +18,10 @@ class FakeAudio extends EventTarget {
   currentTime = 0
   duration = NaN
   private url: string | null = null
+  private loaded = false
 
   play = vi.fn(async () => {
+    this.loadMetadata()
     this.emit('playing')
   })
   pause = vi.fn()
@@ -27,12 +29,23 @@ class FakeAudio extends EventTarget {
 
   set src(url: string) {
     this.url = url
+    this.loaded = false
+    this.currentTime = 0
   }
   getAttribute(): string | null {
     return this.url
   }
   removeAttribute(): void {
     this.url = null
+  }
+  loadMetadata(): void {
+    if (this.loaded) return
+    this.loaded = true
+    this.emit('loadedmetadata')
+  }
+  tick(seconds: number): void {
+    this.currentTime = seconds
+    this.emit('timeupdate')
   }
   emit(type: string): void {
     this.dispatchEvent(new Event(type))
@@ -43,7 +56,9 @@ describe('player store', () => {
   let audio: FakeAudio
   let player: typeof import('./player')
   let auth: typeof import('../auth/auth')
+  let positions: typeof import('../positions/positions')
   let saved: Map<string, string>
+  let page: EventTarget
   const getUrl = vi.fn<GetUrl>()
 
   const state = (): ReturnType<typeof player.usePlayer.getState> => player.usePlayer.getState()
@@ -55,6 +70,7 @@ describe('player store', () => {
   async function load(): Promise<void> {
     vi.resetModules()
     auth = await import('../auth/auth')
+    positions = await import('../positions/positions')
     player = await import('./player')
   }
 
@@ -68,7 +84,8 @@ describe('player store', () => {
       removeItem: (key: string) => void saved.delete(key)
     }
     vi.stubGlobal('localStorage', localStorage)
-    vi.stubGlobal('window', { api: { library: { getUrl } }, localStorage })
+    page = Object.assign(new EventTarget(), { api: { library: { getUrl } }, localStorage })
+    vi.stubGlobal('window', page)
     vi.stubGlobal(
       'Audio',
       class extends FakeAudio {
@@ -160,9 +177,11 @@ describe('player store', () => {
     })
 
     it('starts part-way through once the metadata has loaded', async () => {
+      audio.play.mockImplementationOnce(async () => {})
       await state().playEpisode(track, 90)
       expect(state().currentTime).toBe(90)
-      audio.emit('loadedmetadata')
+      expect(audio.currentTime).toBe(0)
+      audio.loadMetadata()
       expect(audio.currentTime).toBe(90)
     })
 
@@ -261,6 +280,125 @@ describe('player store', () => {
       await vi.advanceTimersByTimeAsync(0)
       expect(getUrl).toHaveBeenCalledTimes(2)
       expect(state()).toMatchObject({ status: 'error', error: 'This episode stopped playing.' })
+    })
+  })
+
+  describe('remembering the position', () => {
+    const savedSeconds = (id = 'show/ep'): number | undefined =>
+      positions.usePositions.getState().positions[id]?.seconds
+
+    async function playTo(seconds: number): Promise<void> {
+      await state().playEpisode(track)
+      audio.duration = 3600
+      audio.emit('durationchange')
+      audio.tick(seconds)
+    }
+
+    it('picks up where it left off after switching to another episode', async () => {
+      await playTo(600)
+      await state().playEpisode(otherTrack)
+      expect(savedSeconds()).toBe(600)
+      expect(audio.currentTime).toBe(0)
+
+      await state().playEpisode(track)
+      expect(state().currentTime).toBe(600)
+      expect(audio.currentTime).toBe(600)
+    })
+
+    it('picks up where it left off after live radio', async () => {
+      await playTo(600)
+      await state().play('1')
+      expect(audio.currentTime).toBe(0)
+      await state().playEpisode(track)
+      expect(audio.currentTime).toBe(600)
+    })
+
+    it('picks up where it left off after a restart', async () => {
+      await playTo(600)
+      page.dispatchEvent(new Event('pagehide'))
+      await load()
+      auth.useAuth.setState({ user, status: 'signed-in' })
+      await state().playEpisode(track)
+      expect(audio.currentTime).toBe(600)
+    })
+
+    it('an explicit start time beats the saved position', async () => {
+      positions.usePositions.getState().save('show/ep', 600, null)
+      await state().playEpisode(track, 0)
+      expect(audio.currentTime).toBe(0)
+    })
+
+    it('saves every five seconds while playing, not on every tick', async () => {
+      await playTo(100)
+      const first = savedSeconds()
+      vi.advanceTimersByTime(4_999)
+      audio.tick(105)
+      expect(savedSeconds()).toBe(first)
+      vi.advanceTimersByTime(1)
+      audio.tick(106)
+      expect(savedSeconds()).toBe(106)
+    })
+
+    it('saves when paused, stopped or done seeking', async () => {
+      await playTo(100)
+      audio.tick(101)
+      state().pause()
+      expect(savedSeconds()).toBe(101)
+
+      state().seek(300)
+      audio.emit('seeked')
+      expect(savedSeconds()).toBe(300)
+
+      await state().resume()
+      audio.tick(302)
+      state().stop()
+      expect(savedSeconds()).toBe(302)
+    })
+
+    it('keeps the saved position while the episode is still loading', async () => {
+      positions.usePositions.getState().save('show/ep', 600, null)
+      audio.play.mockImplementationOnce(async () => {})
+      await state().playEpisode(track)
+      audio.tick(0)
+      vi.advanceTimersByTime(10_000)
+      audio.tick(0)
+      state().pause()
+      expect(state().currentTime).toBe(600)
+      expect(savedSeconds()).toBe(600)
+    })
+
+    it('does not carry a pending position over to the next source', async () => {
+      positions.usePositions.getState().save('show/ep', 600, null)
+      audio.play.mockImplementationOnce(async () => {})
+      await state().playEpisode(track)
+      await state().playEpisode(otherTrack)
+      expect(audio.currentTime).toBe(0)
+    })
+
+    it('starts a finished episode from the beginning', async () => {
+      await playTo(3600)
+      audio.emit('ended')
+      expect(savedSeconds()).toBeUndefined()
+      await state().playEpisode(otherTrack)
+      await state().playEpisode(track)
+      expect(audio.currentTime).toBe(0)
+    })
+
+    it('retries an expired link from the current spot, not the last saved one', async () => {
+      await playTo(100)
+      audio.tick(103)
+      getUrl.mockClear()
+      audio.emit('error')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(getUrl).toHaveBeenCalledOnce()
+      expect(audio.currentTime).toBe(103)
+    })
+
+    it('saves nothing for live radio', async () => {
+      await state().play('1')
+      audio.tick(600)
+      state().stop()
+      expect(positions.usePositions.getState().positions).toEqual({})
     })
   })
 

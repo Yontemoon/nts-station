@@ -16,6 +16,7 @@ import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedFavouritesRouteImport } from './routes/_authed/favourites'
 import { Route as AuthedLibraryRouteImport } from './routes/_authed/library'
 import { Route as AuthedPlaygroundRouteImport } from './routes/_authed/playground'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedShowsShowAliasIndexRouteImport } from './routes/_authed/shows/$showAlias/index'
 import { Route as AuthedShowsShowAliasEpisodeEpisodeAliasRouteImport } from './routes/_authed/shows/$showAlias/episode/$episodeAlias'
 
@@ -53,6 +54,11 @@ const AuthedPlaygroundRoute = AuthedPlaygroundRouteImport.update({
   path: '/playground',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedShowsShowAliasIndexRoute =
   AuthedShowsShowAliasIndexRouteImport.update({
     id: '/shows/$showAlias/',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/favourites': typeof AuthedFavouritesRoute
   '/library': typeof AuthedLibraryRoute
   '/playground': typeof AuthedPlaygroundRoute
+  '/settings': typeof AuthedSettingsRoute
   '/shows/$showAlias/': typeof AuthedShowsShowAliasIndexRoute
   '/shows/$showAlias/episode/$episodeAlias': typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
 }
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/favourites': typeof AuthedFavouritesRoute
   '/library': typeof AuthedLibraryRoute
   '/playground': typeof AuthedPlaygroundRoute
+  '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
   '/shows/$showAlias': typeof AuthedShowsShowAliasIndexRoute
   '/shows/$showAlias/episode/$episodeAlias': typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/_authed/favourites': typeof AuthedFavouritesRoute
   '/_authed/library': typeof AuthedLibraryRoute
   '/_authed/playground': typeof AuthedPlaygroundRoute
+  '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/shows/$showAlias/': typeof AuthedShowsShowAliasIndexRoute
   '/_authed/shows/$showAlias/episode/$episodeAlias': typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/favourites'
     | '/library'
     | '/playground'
+    | '/settings'
     | '/shows/$showAlias/'
     | '/shows/$showAlias/episode/$episodeAlias'
   fileRoutesByTo: FileRoutesByTo
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/favourites'
     | '/library'
     | '/playground'
+    | '/settings'
     | '/'
     | '/shows/$showAlias'
     | '/shows/$showAlias/episode/$episodeAlias'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/_authed/favourites'
     | '/_authed/library'
     | '/_authed/playground'
+    | '/_authed/settings'
     | '/_authed/'
     | '/_authed/shows/$showAlias/'
     | '/_authed/shows/$showAlias/episode/$episodeAlias'
@@ -189,6 +201,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPlaygroundRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/shows/$showAlias/': {
       id: '/_authed/shows/$showAlias/'
       path: '/shows/$showAlias'
@@ -210,6 +229,7 @@ interface AuthedRouteChildren {
   AuthedFavouritesRoute: typeof AuthedFavouritesRoute
   AuthedLibraryRoute: typeof AuthedLibraryRoute
   AuthedPlaygroundRoute: typeof AuthedPlaygroundRoute
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedShowsShowAliasIndexRoute: typeof AuthedShowsShowAliasIndexRoute
   AuthedShowsShowAliasEpisodeEpisodeAliasRoute: typeof AuthedShowsShowAliasEpisodeEpisodeAliasRoute
@@ -219,6 +239,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedFavouritesRoute: AuthedFavouritesRoute,
   AuthedLibraryRoute: AuthedLibraryRoute,
   AuthedPlaygroundRoute: AuthedPlaygroundRoute,
+  AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedShowsShowAliasIndexRoute: AuthedShowsShowAliasIndexRoute,
   AuthedShowsShowAliasEpisodeEpisodeAliasRoute:

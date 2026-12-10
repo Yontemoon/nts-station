@@ -4,6 +4,7 @@ import { Heart, Plus } from 'lucide-react'
 import { Avatar, AvatarGroup } from '@renderer/components/ui/avatar'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardActions, CardTitle } from '@renderer/components/ui/card'
+import { Dropdown, DropdownHeader } from '@renderer/components/ui/dropdown'
 import { Fab } from '@renderer/components/ui/fab'
 import { Fieldset, FieldsetLabel, FieldsetLegend } from '@renderer/components/ui/fieldset'
 import { Input } from '@renderer/components/ui/input'
@@ -51,6 +52,8 @@ const BUTTON_VARIANTS: Prop<typeof Button, 'variant'>[] = [
 ]
 const BUTTON_SIZES: Prop<typeof Button, 'size'>[] = ['xs', 'sm', 'md', 'lg']
 const CARD_SIZES: Prop<typeof Card, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const DROPDOWN_ALIGNS: Prop<typeof Dropdown, 'align'>[] = ['start', 'center', 'end']
+const DROPDOWN_POSITIONS: Prop<typeof Dropdown, 'position'>[] = ['top', 'bottom', 'left', 'right']
 const INPUT_VARIANTS: Prop<typeof Input, 'variant'>[] = [
   'default',
   'primary',
@@ -210,6 +213,35 @@ function Playground() {
             <CardTitle>With image</CardTitle>
             <p>Image slot above the body.</p>
           </Card>
+        </Row>
+      </Section>
+
+      <Section title="Dropdown">
+        <Row label="align (click to open)">
+          {DROPDOWN_ALIGNS.map((a) => (
+            <DropdownDemo key={a} label={a} align={a} />
+          ))}
+        </Row>
+        <Row label="position">
+          {DROPDOWN_POSITIONS.map((p) => (
+            <DropdownDemo key={p} label={p} position={p} />
+          ))}
+        </Row>
+        <Row label="custom trigger / disabled">
+          <Dropdown
+            trigger={<Avatar placeholder="AB" size="xs" />}
+            triggerProps={{
+              variant: 'ghost',
+              size: 'sm',
+              shape: 'circle',
+              'aria-label': 'Avatar menu'
+            }}
+          >
+            <li>
+              <button type="button">Item</button>
+            </li>
+          </Dropdown>
+          <Dropdown trigger="disabled" triggerProps={{ disabled: true }} />
         </Row>
       </Section>
 
@@ -375,6 +407,25 @@ function Playground() {
         <ModalDemo />
       </Section>
     </div>
+  )
+}
+
+function DropdownDemo({
+  label,
+  ...props
+}: { label: string } & Pick<Parameters<typeof Dropdown>[0], 'align' | 'position'>) {
+  return (
+    <Dropdown trigger={label} triggerProps={{ variant: 'outline' }} {...props}>
+      <DropdownHeader>Header</DropdownHeader>
+      <li>
+        <button type="button">
+          <Heart className="size-4" /> With icon
+        </button>
+      </li>
+      <li>
+        <button type="button">Plain item</button>
+      </li>
+    </Dropdown>
   )
 }
 

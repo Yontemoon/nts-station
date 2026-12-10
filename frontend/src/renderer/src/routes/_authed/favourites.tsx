@@ -151,7 +151,7 @@ function ShowCard({ show }: { show: FavouriteShow }) {
         <label className="flex cursor-pointer items-center gap-2 text-xs opacity-80">
           <input
             type="checkbox"
-            className="toggle toggle-primary toggle-xs"
+            className="toggle toggle-success toggle-xs"
             checked={subscribed}
             disabled={!libraryLoaded}
             onChange={(e) => void setSubscribed(show.alias, e.target.checked)}

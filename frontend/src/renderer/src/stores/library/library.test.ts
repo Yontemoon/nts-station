@@ -130,6 +130,58 @@ describe('library store', () => {
       expect(api.downloads.list).not.toHaveBeenCalled()
     })
 
+    it('toasts once when a refresh sees the finished job during a poll', async () => {
+      api.downloads.start.mockResolvedValue(ok(job('downloading')))
+      await state().download('show', 'ep')
+
+      let finishPoll!: (res: { ok: true; data: DownloadJob[] }) => void
+      api.downloads.list.mockReturnValueOnce(new Promise((resolve) => (finishPoll = resolve)))
+      await vi.advanceTimersByTimeAsync(POLL_MS)
+
+      api.downloads.list.mockResolvedValue(ok([job('ready')]))
+      await state().refresh()
+      finishPoll(ok([job('ready')]))
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(messages()).toHaveLength(1)
+    })
+
+    it('keeps polling after a failed poll and clears its error on recovery', async () => {
+      api.downloads.start.mockResolvedValue(ok(job('downloading')))
+      await state().download('show', 'ep')
+
+      api.downloads.list.mockResolvedValue(fail)
+      await vi.advanceTimersByTimeAsync(POLL_MS)
+      expect(state().error).toBe('Server down')
+
+      api.downloads.list.mockResolvedValue(ok([job('downloading')]))
+      await vi.advanceTimersByTimeAsync(POLL_MS)
+      expect(state().error).toBeNull()
+
+      api.downloads.list.mockResolvedValue(ok([job('ready')]))
+      await vi.advanceTimersByTimeAsync(POLL_MS)
+      expect(messages()).toEqual(['Saved to your library: Morning mix'])
+    })
+
+    it('leaves an error from another action alone when a poll succeeds', async () => {
+      api.downloads.start.mockResolvedValue(ok(job('downloading')))
+      await state().download('show', 'ep')
+      api.library.remove.mockResolvedValue({ ok: false, error: 'Could not remove' })
+      await state().remove('show', 'other')
+
+      api.downloads.list.mockResolvedValue(ok([job('downloading')]))
+      await vi.advanceTimersByTimeAsync(POLL_MS)
+      expect(state().error).toBe('Could not remove')
+    })
+
+    it('stops polling once the session is gone', async () => {
+      api.downloads.start.mockResolvedValue(ok(job('downloading')))
+      await state().download('show', 'ep')
+      api.downloads.list.mockResolvedValue({ ok: false, error: 'Signed out', signedOut: true })
+      await vi.advanceTimersByTimeAsync(POLL_MS * 5)
+      expect(api.downloads.list).toHaveBeenCalledOnce()
+    })
+
     it('toasts straight away when the server already has the episode', async () => {
       api.downloads.start.mockResolvedValue(ok(job('ready', { title: null })))
       api.downloads.list.mockResolvedValue(ok([job('ready', { title: null })]))

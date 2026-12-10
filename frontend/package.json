@@ -27,6 +27,7 @@
     "@electron-toolkit/utils": "^4.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/eslint-config": "latest",
+    "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-router-devtools": "^1.167.3",
     "daisyui": "^5.8.1",

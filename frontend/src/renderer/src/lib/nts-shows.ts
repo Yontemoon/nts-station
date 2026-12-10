@@ -1,3 +1,5 @@
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+
 const SHOWS_URL = 'https://www.nts.live/api/v2/shows'
 
 type ApiMedia = {
@@ -139,12 +141,36 @@ async function fetchEpisode(
   return toEpisode(await getJson<ApiEpisode>(url, signal))
 }
 
+function showQueryOptions(showAlias: string) {
+  return queryOptions({
+    queryKey: ['show', showAlias],
+    queryFn: ({ signal }) => fetchShow(showAlias, signal)
+  })
+}
+
+function episodesQueryOptions(showAlias: string) {
+  return infiniteQueryOptions({
+    queryKey: ['show', showAlias, 'episodes'],
+    queryFn: ({ pageParam, signal }) => fetchEpisodes(showAlias, pageParam, signal),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, pages) => {
+      const loaded = pages.reduce((count, page) => count + page.episodes.length, 0)
+      // An empty page means NTS has no more, whatever its total says.
+      return lastPage.episodes.length > 0 && loaded < lastPage.total ? loaded : undefined
+    },
+    // The default of three retries would spin for seven seconds before showing the error.
+    retry: 1
+  })
+}
+
 export {
   EPISODE_PAGE_SIZE,
   SOURCE_LABELS,
   formatBroadcastDate,
   fetchShow,
   fetchEpisodes,
-  fetchEpisode
+  fetchEpisode,
+  showQueryOptions,
+  episodesQueryOptions
 }
 export type { ShowDetails, ShowEpisode, EpisodePage }

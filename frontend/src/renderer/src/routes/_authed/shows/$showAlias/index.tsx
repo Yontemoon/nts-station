@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { useInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import {
-  fetchEpisodes,
-  fetchShow,
+  episodesQueryOptions,
   formatBroadcastDate,
+  showQueryOptions,
   SOURCE_LABELS,
-  type EpisodePage,
   type ShowEpisode
 } from '@renderer/lib/nts-shows'
 import type { EpisodeTrack } from '@renderer/stores/player/player.types'
@@ -15,19 +15,21 @@ import { Button } from '@renderer/components/ui/button'
 import { Loader } from '@renderer/components/ui/loader'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias/')({
-  loader: async ({ params, abortController }) => {
-    const [show, firstPage] = await Promise.all([
-      fetchShow(params.showAlias, abortController.signal),
-      fetchEpisodes(params.showAlias, 0, abortController.signal)
+  // 'static' accepts cached data of any age, so going back to a show never waits. If the data is
+  // stale, the component's query refreshes it in the background.
+  loader: async ({ params, context: { queryClient } }) => {
+    await Promise.all([
+      queryClient.query({ ...showQueryOptions(params.showAlias), staleTime: 'static' }),
+      queryClient.infiniteQuery({ ...episodesQueryOptions(params.showAlias), staleTime: 'static' })
     ])
-    return { show, firstPage }
   },
   errorComponent: ShowError,
   component: ShowPage
 })
 
 function ShowPage() {
-  const { show, firstPage } = Route.useLoaderData()
+  const { showAlias } = Route.useParams()
+  const { data: show } = useSuspenseQuery(showQueryOptions(showAlias))
 
   useEffect(() => {
     void ensureLibraryLoaded()
@@ -74,13 +76,7 @@ function ShowPage() {
         </div>
       </header>
 
-      {/* Keyed so navigating between shows drops the previous show's extra pages. */}
-      <EpisodeList
-        key={show.alias}
-        showAlias={show.alias}
-        showName={show.name}
-        firstPage={firstPage}
-      />
+      <EpisodeList showAlias={showAlias} showName={show.name} />
     </div>
   )
 }
@@ -114,56 +110,45 @@ function AutoDownloadToggle({ showAlias }: { showAlias: string }) {
   )
 }
 
-type EpisodeListProps = { showAlias: string; showName: string; firstPage: EpisodePage }
+type EpisodeListProps = { showAlias: string; showName: string }
 
-function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
-  const [episodes, setEpisodes] = useState(firstPage.episodes)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const hasMore = episodes.length < firstPage.total
+function EpisodeList({ showAlias, showName }: EpisodeListProps) {
+  const {
+    data,
+    error,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage
+  } = useInfiniteQuery(episodesQueryOptions(showAlias))
+  const episodes = data?.pages.flatMap((page) => page.episodes) ?? []
+  const total = data?.pages[0].total ?? 0
   const sentinelRef = useRef<HTMLDivElement>(null)
-  // A ref, not state, so two observer callbacks in the same tick can't both start a fetch.
-  const fetchingRef = useRef(false)
 
-  const loadMore = async (): Promise<void> => {
-    if (fetchingRef.current) return
-    fetchingRef.current = true
-    setLoadingMore(true)
-    setError(null)
-    try {
-      const page = await fetchEpisodes(showAlias, episodes.length)
-      setEpisodes((prev) => [...prev, ...page.episodes])
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    } finally {
-      fetchingRef.current = false
-      setLoadingMore(false)
-    }
-  }
-
-  // Re-observing after each page makes the observer report again, so a page that
+  // Re-observing after each fetch makes the observer report again, so a page that
   // doesn't fill the screen keeps loading until it does. Stops on error so a failing
   // request isn't retried in a loop; the Retry button takes over.
   useEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel || !hasMore || error) return
+    if (!sentinel || !hasNextPage || isFetching || isFetchNextPageError) return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) void loadMore()
+        // By default a second call cancels and restarts the request already in flight.
+        if (entry.isIntersecting) void fetchNextPage({ cancelRefetch: false })
       },
       { rootMargin: '600px 0px' }
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadMore only reads state these deps cover
-  }, [episodes.length, hasMore, error])
+  }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage])
 
   if (episodes.length === 0) return <p className="opacity-70">No episodes yet.</p>
 
   return (
     <section>
       <h2 className="mb-3 text-lg font-semibold">
-        Episodes <span className="font-normal opacity-50">({firstPage.total})</span>
+        Episodes <span className="font-normal opacity-50">({total})</span>
       </h2>
 
       <ul className="list rounded-box bg-base-200">
@@ -177,18 +162,18 @@ function EpisodeList({ showAlias, showName, firstPage }: EpisodeListProps) {
         ))}
       </ul>
 
-      {error && (
+      {isFetchNextPageError && (
         <div className="alert alert-error mt-4 text-sm">
-          <span>{error}</span>
-          <Button size="sm" onClick={() => void loadMore()} loading={loadingMore}>
+          <span>{error.message}</span>
+          <Button size="sm" onClick={() => void fetchNextPage()} loading={isFetchingNextPage}>
             Retry
           </Button>
         </div>
       )}
 
-      {hasMore && (
+      {hasNextPage && (
         <div ref={sentinelRef} className="mt-4 flex h-10 justify-center">
-          {loadingMore && !error && <Loader />}
+          {isFetchingNextPage && !isFetchNextPageError && <Loader />}
         </div>
       )}
     </section>

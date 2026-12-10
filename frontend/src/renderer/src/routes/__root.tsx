@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+import type { QueryClient } from '@tanstack/react-query'
+import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { PlayerBar } from '@renderer/components/player-bar'
 import { MiniPlayer } from '@renderer/components/mini-player'
@@ -85,4 +86,6 @@ const RootLayout = () => {
   )
 }
 
-export const Route = createRootRoute({ component: RootLayout })
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  component: RootLayout
+})

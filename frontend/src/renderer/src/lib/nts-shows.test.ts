@@ -1,5 +1,6 @@
+import { InfiniteQueryObserver, QueryClient } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { EPISODE_PAGE_SIZE, fetchEpisodes, fetchShow } from './nts-shows'
+import { EPISODE_PAGE_SIZE, episodesQueryOptions, fetchEpisodes, fetchShow } from './nts-shows'
 
 function mockFetch(body: unknown, init: { ok?: boolean; status?: number } = {}) {
   const fetchMock = vi.fn().mockResolvedValue({
@@ -80,5 +81,56 @@ describe('fetchEpisodes', () => {
       url: 'https://www.nts.live/shows/the-trilogy-tapes/episodes/ttt-9th-november-2026'
     })
     expect(page.episodes[0].broadcast).toEqual(new Date('2026-11-09T17:00:00Z'))
+  })
+})
+
+describe('episodesQueryOptions', () => {
+  // Serves `total` episodes the way NTS does, a page at a time.
+  function mockArchive(total: number, reportedTotal = total) {
+    const fetchMock = vi.fn(async (url: string) => {
+      const offset = Number(new URL(url).searchParams.get('offset'))
+      const size = Math.max(0, Math.min(EPISODE_PAGE_SIZE, total - offset))
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          metadata: { resultset: { count: reportedTotal, offset, limit: EPISODE_PAGE_SIZE } },
+          results: Array.from({ length: size }, (_, i) => ({
+            episode_alias: `ep-${offset + i}`,
+            show_alias: 'show',
+            name: 'Episode',
+            broadcast: '2026-01-01T00:00:00Z'
+          }))
+        })
+      }
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+
+  async function loadAll(): Promise<string[]> {
+    const observer = new InfiniteQueryObserver(new QueryClient(), episodesQueryOptions('show'))
+    let result = await observer.fetchNextPage()
+    while (result.hasNextPage) result = await observer.fetchNextPage()
+    return result.data?.pages.flatMap((page) => page.episodes.map((e) => e.alias)) ?? []
+  }
+
+  it('pages through the whole archive without gaps or repeats, then stops', async () => {
+    const total = EPISODE_PAGE_SIZE * 2 + 5
+    const fetchMock = mockArchive(total)
+    expect(await loadAll()).toEqual(Array.from({ length: total }, (_, i) => `ep-${i}`))
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+
+  it('does not ask for another page when the last one was exactly full', async () => {
+    const fetchMock = mockArchive(EPISODE_PAGE_SIZE)
+    expect(await loadAll()).toHaveLength(EPISODE_PAGE_SIZE)
+    expect(fetchMock).toHaveBeenCalledOnce()
+  })
+
+  it('stops at an empty page even if the total promised more', async () => {
+    const fetchMock = mockArchive(EPISODE_PAGE_SIZE, EPISODE_PAGE_SIZE + 10)
+    expect(await loadAll()).toHaveLength(EPISODE_PAGE_SIZE)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

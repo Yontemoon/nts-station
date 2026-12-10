@@ -187,6 +187,22 @@ describe('player store', () => {
       expect(audio.play).toHaveBeenCalledOnce()
     })
 
+    it('stays paused when paused during the URL lookup, and resumes from the same spot', async () => {
+      let finishLookup!: (res: Awaited<ReturnType<GetUrl>>) => void
+      getUrl.mockReturnValueOnce(new Promise((resolve) => (finishLookup = resolve)))
+      const starting = state().playEpisode(track, 90)
+      state().pause()
+      finishLookup(urlResult('https://s3/ep'))
+      await starting
+
+      expect(state().status).toBe('paused')
+      expect(audio.play).not.toHaveBeenCalled()
+
+      await state().resume()
+      expect(getUrl).toHaveBeenCalledTimes(2)
+      expect(state()).toMatchObject({ status: 'playing', currentTime: 90 })
+    })
+
     it('resumes with the same URL while it is still valid', async () => {
       await state().playEpisode(track)
       state().pause()

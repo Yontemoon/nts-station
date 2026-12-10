@@ -138,6 +138,8 @@ const usePlayer = create<TPlayerStore>()(
 
       pause: () => {
         if (get().source?.kind !== 'episode') return get().stop()
+        // Cancels a URL lookup still in flight, which would otherwise start playing when it lands.
+        ++loadToken
         audio.pause()
         set({ status: 'paused' })
       },

@@ -40,8 +40,8 @@ describe('positions store', () => {
     save('show/b', 300)
     await load()
     expect(positions()).toEqual({
-      'show/a': { seconds: 120, updatedAt: 1_000 },
-      'show/b': { seconds: 300, updatedAt: 1_000 }
+      'show/a': { seconds: 120, duration: HOUR, updatedAt: 1_000 },
+      'show/b': { seconds: 300, duration: HOUR, updatedAt: 1_000 }
     })
   })
 
@@ -67,7 +67,22 @@ describe('positions store', () => {
 
   it('saves while the duration is still unknown', () => {
     save('show/a', 120, null)
-    expect(positions()['show/a']?.seconds).toBe(120)
+    expect(positions()['show/a']).toMatchObject({ seconds: 120, duration: null })
+  })
+
+  it('keeps a known duration when a later save has none', () => {
+    save('show/a', 120)
+    save('show/a', 120, null)
+    expect(positions()['show/a']?.duration).toBe(HOUR)
+  })
+
+  it('mostRecentFirst orders by when each episode was last played', () => {
+    save('show/a', 120)
+    vi.setSystemTime(2_000)
+    save('show/b', 120)
+    vi.setSystemTime(3_000)
+    save('show/a', 130)
+    expect(store.mostRecentFirst(positions()).map(([id]) => id)).toEqual(['show/a', 'show/b'])
   })
 
   it('clears only the episode asked for', () => {

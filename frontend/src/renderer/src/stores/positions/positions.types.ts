@@ -1,5 +1,7 @@
 type EpisodePosition = {
   seconds: number
+  /** null until the audio has loaded far enough to know. */
+  duration: number | null
   /** Epoch ms, so the oldest can be dropped first. */
   updatedAt: number
 }

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { DownloadJob, LibraryItem } from '../../../preload/index.d'
+import { toast } from './toast'
 
 const POLL_MS = 2000
 
@@ -44,6 +45,23 @@ function indexJobs(jobs: DownloadJob[]): Record<string, DownloadJob> {
   return byEpisode
 }
 
+function announceReady(job: DownloadJob): void {
+  toast(`Saved to your library: ${job.title ?? job.episodeAlias}`, { variant: 'success' })
+}
+
+// Only jobs we already knew about and saw in progress count, so the first load
+// doesn't toast every episode that was downloaded in an earlier session.
+function announceFinished(
+  before: Record<string, DownloadJob>,
+  after: Record<string, DownloadJob>
+): boolean {
+  const finished = Object.entries(after).filter(
+    ([id, job]) => job.status === 'ready' && before[id] && before[id].status !== 'ready'
+  )
+  finished.forEach(([, job]) => announceReady(job))
+  return finished.length > 0
+}
+
 function setItems(items: LibraryItem[]): Pick<TLibraryStore, 'items' | 'saved'> {
   return { items, saved: new Set(items.map((i) => episodeId(i.showAlias, i.episodeAlias))) }
 }
@@ -63,6 +81,7 @@ const useLibrary = create<TLibraryStore>((set, get) => ({
       window.api.subscriptions.list()
     ])
     const error = [library, jobs, subs].find((r) => !r.ok)
+    if (jobs.ok) announceFinished(get().jobs, indexJobs(jobs.data))
     set({
       ...(library.ok ? setItems(library.data) : {}),
       ...(jobs.ok ? { jobs: indexJobs(jobs.data) } : {}),
@@ -83,8 +102,10 @@ const useLibrary = create<TLibraryStore>((set, get) => ({
       jobs: { ...s.jobs, [episodeId(showAlias, episodeAlias)]: res.data },
       error: null
     }))
-    if (res.data.status === 'ready') await get().refresh()
-    else schedulePoll()
+    if (res.data.status === 'ready') {
+      announceReady(res.data)
+      await get().refresh()
+    } else schedulePoll()
   },
 
   remove: async (showAlias, episodeAlias) => {
@@ -129,9 +150,7 @@ function schedulePoll(): void {
       return
     }
     const jobs = indexJobs(res.data)
-    const finished = Object.entries(jobs).some(
-      ([id, job]) => job.status === 'ready' && before[id] && before[id].status !== 'ready'
-    )
+    const finished = announceFinished(before, jobs)
     useLibrary.setState({ jobs })
     if (finished) await useLibrary.getState().refresh()
     else schedulePoll()

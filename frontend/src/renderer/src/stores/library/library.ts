@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
+import { episodeId } from '@renderer/lib/episode-id'
+import { usePositions } from '../positions/positions'
 import { toast } from '../toast/toast'
 import type { TLibraryStore } from './library.types'
 
@@ -11,9 +13,6 @@ const ACTIVE_STATUSES: DownloadJob['status'][] = [
   'processing',
   'uploading'
 ]
-
-const episodeId = (showAlias: string, episodeAlias: string): string =>
-  `${showAlias}/${episodeAlias}`
 
 let pollTimer: ReturnType<typeof setTimeout> | null = null
 // Remembered so a poll that recovers clears only its own error, not one from another action.
@@ -101,6 +100,7 @@ const useLibrary = create<TLibraryStore>((set, get) => ({
       return
     }
     const id = episodeId(showAlias, episodeAlias)
+    usePositions.getState().clear(id)
     set((s) => {
       const jobs = { ...s.jobs }
       delete jobs[id]
@@ -158,4 +158,4 @@ function ensureLibraryLoaded(): Promise<void> {
   return started
 }
 
-export { episodeId, useLibrary, ensureLibraryLoaded, ACTIVE_STATUSES }
+export { useLibrary, ensureLibraryLoaded, ACTIVE_STATUSES }

@@ -23,6 +23,7 @@ type TPlayerStore = {
   volume: number // 0..1
   muted: boolean
   play: (channel: ChannelId) => Promise<void>
+  /** Without `startAt`, picks up where the user left off. Pass 0 to start from the beginning. */
   playEpisode: (track: EpisodeTrack, startAt?: number) => Promise<void>
   pause: () => void
   resume: () => Promise<void>

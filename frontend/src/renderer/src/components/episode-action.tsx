@@ -1,9 +1,10 @@
 import { usePlayer, isSameTrack } from '@renderer/stores/player/player'
 import type { EpisodeTrack } from '@renderer/stores/player/player.types'
-import { ACTIVE_STATUSES, episodeId, useLibrary } from '@renderer/stores/library/library'
+import { ACTIVE_STATUSES, useLibrary } from '@renderer/stores/library/library'
 import { Download, Pause, Play } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { downloadStage, stageSummary } from '@renderer/lib/download-stage'
+import { episodeId } from '@renderer/lib/episode-id'
 
 type EpisodeActionProps = {
   track: EpisodeTrack

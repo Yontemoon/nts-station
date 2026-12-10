@@ -1,7 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { STREAM_URLS } from '@renderer/lib/nts'
+import { episodeId } from '@renderer/lib/episode-id'
 import { isSignedIn, useAuth } from '@renderer/stores/auth/auth'
+import { usePositions } from '../positions/positions'
 import type { EpisodeTrack, TPlayerStore } from './player.types'
 
 // One audio element for the whole app. It lives outside React, so route
@@ -21,11 +23,19 @@ let retriedCurrentEpisode = false
 let episodeUrlExpiresAt = 0
 const URL_EXPIRY_MARGIN_MS = 60_000
 
+// The audio element reports 0:00 until its metadata loads and it can seek. Until then the
+// store's currentTime is where playback should start, so it mustn't be overwritten.
+let positionReady = false
+
+const SAVE_POSITION_EVERY_MS = 5_000
+let positionSavedAt = 0
+
 function isSameTrack(a: EpisodeTrack, b: { showAlias: string; episodeAlias: string }): boolean {
   return a.showAlias === b.showAlias && a.episodeAlias === b.episodeAlias
 }
 
 function detach(): void {
+  positionReady = false
   audio.pause()
   audio.removeAttribute('src')
   audio.load()
@@ -34,6 +44,14 @@ function detach(): void {
 function attach(url: string): void {
   detach()
   audio.src = url
+}
+
+function savePosition(): void {
+  const { source, currentTime, duration } = usePlayer.getState()
+  if (source?.kind !== 'episode') return
+  positionSavedAt = Date.now()
+  const { showAlias, episodeAlias } = source.track
+  usePositions.getState().save(episodeId(showAlias, episodeAlias), currentTime, duration)
 }
 
 async function startPlayback(token: number): Promise<void> {
@@ -89,6 +107,7 @@ const usePlayer = create<TPlayerStore>()(
       play: async (channel) => {
         // Listening requires an NTS login. Covers the UI, tray, media keys and shortcuts.
         if (!isSignedIn()) return
+        savePosition()
         const token = ++loadToken
         set({
           source: { kind: 'live', channel },
@@ -104,8 +123,11 @@ const usePlayer = create<TPlayerStore>()(
         await startPlayback(token)
       },
 
-      playEpisode: async (track, startAt = 0) => {
+      playEpisode: async (track, startAt) => {
         if (!isSignedIn()) return
+        savePosition()
+        const saved =
+          usePositions.getState().positions[episodeId(track.showAlias, track.episodeAlias)]
         const token = ++loadToken
         const current = get().source
         const sameTrack = current?.kind === 'episode' && isSameTrack(current.track, track)
@@ -115,7 +137,7 @@ const usePlayer = create<TPlayerStore>()(
           source: { kind: 'episode', track },
           status: 'loading',
           error: null,
-          currentTime: startAt,
+          currentTime: startAt ?? saved?.seconds ?? 0,
           duration: sameTrack ? get().duration : null
         })
 
@@ -128,11 +150,6 @@ const usePlayer = create<TPlayerStore>()(
 
         attach(res.data.url)
         episodeUrlExpiresAt = Date.parse(res.data.expiresAt)
-        if (startAt > 0) {
-          audio.addEventListener('loadedmetadata', () => (audio.currentTime = startAt), {
-            once: true
-          })
-        }
         await startPlayback(token)
       },
 
@@ -142,6 +159,7 @@ const usePlayer = create<TPlayerStore>()(
         ++loadToken
         audio.pause()
         set({ status: 'paused' })
+        savePosition()
       },
 
       resume: async () => {
@@ -157,6 +175,7 @@ const usePlayer = create<TPlayerStore>()(
       },
 
       stop: () => {
+        savePosition()
         ++loadToken
         // Drop the connection so we don't keep downloading in the background.
         detach()
@@ -211,11 +230,18 @@ audio.addEventListener('playing', () => {
 audio.addEventListener('waiting', () => {
   if (usePlayer.getState().status === 'playing') usePlayer.setState({ status: 'loading' })
 })
-audio.addEventListener('timeupdate', () => {
-  if (usePlayer.getState().source?.kind === 'episode') {
-    usePlayer.setState({ currentTime: audio.currentTime })
-  }
+audio.addEventListener('loadedmetadata', () => {
+  const { source, currentTime } = usePlayer.getState()
+  if (source?.kind === 'episode' && currentTime > 0) audio.currentTime = currentTime
+  positionReady = true
 })
+audio.addEventListener('timeupdate', () => {
+  if (!positionReady || usePlayer.getState().source?.kind !== 'episode') return
+  usePlayer.setState({ currentTime: audio.currentTime })
+  if (Date.now() - positionSavedAt >= SAVE_POSITION_EVERY_MS) savePosition()
+})
+// Saved here rather than in seek(), which runs for every step while the seek bar is dragged.
+audio.addEventListener('seeked', savePosition)
 audio.addEventListener('durationchange', () => {
   if (usePlayer.getState().source?.kind === 'episode' && Number.isFinite(audio.duration)) {
     usePlayer.setState({ duration: audio.duration })
@@ -223,6 +249,7 @@ audio.addEventListener('durationchange', () => {
 })
 audio.addEventListener('ended', () => {
   usePlayer.setState({ status: 'idle', currentTime: 0 })
+  savePosition()
 })
 audio.addEventListener('error', () => {
   // Ignore the error fired by detach() clearing the src.
@@ -235,6 +262,9 @@ audio.addEventListener('error', () => {
 audio.addEventListener('pause', () => {
   if (usePlayer.getState().status === 'playing') usePlayer.getState().pause()
 })
+
+// Quitting doesn't go through pause or stop.
+window.addEventListener('pagehide', savePosition)
 
 useAuth.subscribe((state) => {
   if (state.status === 'signed-out' && usePlayer.getState().status !== 'idle') {

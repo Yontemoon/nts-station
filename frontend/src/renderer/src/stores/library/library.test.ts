@@ -49,6 +49,7 @@ function job(status: DownloadStatus, extra: Partial<DownloadJob> = {}): Download
 describe('library store', () => {
   let library: typeof import('./library')
   let toasts: typeof import('../toast/toast')
+  let positions: typeof import('../positions/positions')
 
   const state = (): ReturnType<typeof library.useLibrary.getState> => library.useLibrary.getState()
   const messages = (): string[] => toasts.useToast.getState().toasts.map((t) => t.message)
@@ -57,12 +58,15 @@ describe('library store', () => {
   beforeEach(async () => {
     vi.useFakeTimers()
     vi.resetModules()
-    vi.stubGlobal('window', { api })
+    const localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+    vi.stubGlobal('localStorage', localStorage)
+    vi.stubGlobal('window', { api, localStorage })
     api.library.list.mockResolvedValue(ok([]))
     api.downloads.list.mockResolvedValue(ok([]))
     api.subscriptions.list.mockResolvedValue(ok([]))
     library = await import('./library')
     toasts = await import('../toast/toast')
+    positions = await import('../positions/positions')
   })
 
   afterEach(() => {
@@ -210,13 +214,15 @@ describe('library store', () => {
       api.library.list.mockResolvedValue(ok([item('ep'), item('other')]))
       api.downloads.list.mockResolvedValue(ok([job('ready')]))
       await state().refresh()
+      positions.usePositions.getState().save('show/ep', 600, null)
     })
 
-    it('drops the episode and its job, leaving the others', async () => {
+    it('drops the episode, its job and its playback position, leaving the others', async () => {
       api.library.remove.mockResolvedValue(ok(undefined))
       await state().remove('show', 'ep')
       expect(state()).toMatchObject({ items: [item('other')], jobs: {} })
       expect(state().saved).toEqual(new Set(['show/other']))
+      expect(positions.usePositions.getState().positions).toEqual({})
     })
 
     it('keeps the episode when the server refuses', async () => {
@@ -224,6 +230,7 @@ describe('library store', () => {
       await state().remove('show', 'ep')
       expect(state().saved.has('show/ep')).toBe(true)
       expect(state().error).toBe('Server down')
+      expect(positions.usePositions.getState().positions['show/ep']?.seconds).toBe(600)
     })
   })
 

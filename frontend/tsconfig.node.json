@@ -3,6 +3,8 @@
   "include": ["electron.vite.config.*", "vitest.config.*", "src/main/**/*", "src/preload/**/*"],
   "compilerOptions": {
     "composite": true,
+    // Without this, the types generated for preload/index.ts would overwrite the hand-written preload/index.d.ts.
+    "outDir": "./node_modules/.cache/tsc-node",
     "types": ["electron-vite/node"]
   }
 }

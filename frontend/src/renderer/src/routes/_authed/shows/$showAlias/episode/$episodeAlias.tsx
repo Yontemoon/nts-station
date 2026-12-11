@@ -9,9 +9,11 @@ import {
 import { isSameTrack, usePlayer } from '@renderer/stores/player/player'
 import type { EpisodeTrack } from '@renderer/stores/player/player.types'
 import { formatClock } from '@renderer/hooks/use-now-playing'
+import { spotifySearchUrl } from '@renderer/lib/spotify'
 import type { TracklistTrack } from '../../../../../../../preload/index.d'
 import { ensureLibraryLoaded } from '@renderer/stores/library/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
+import { SpotifyIcon } from '@renderer/components/spotify-icon'
 import { Button } from '@renderer/components/ui/button'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias/episode/$episodeAlias')({
@@ -145,6 +147,7 @@ function Tracklist({
                 <div className="truncate text-sm font-medium">{t.title}</div>
                 <div className="truncate text-xs opacity-60">{t.artist}</div>
               </div>
+              <SpotifyLink track={t} />
             </li>
           ))}
         </ol>
@@ -181,6 +184,26 @@ function TrackTime({
     >
       {label}
     </button>
+  )
+}
+
+function SpotifyLink({ track }: { track: TracklistTrack }) {
+  const url = spotifySearchUrl(track)
+  if (!url) return null
+  const label = `Find ${track.title} on Spotify`
+
+  return (
+    // target="_blank" hands the link to the default browser via setWindowOpenHandler.
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="btn btn-ghost btn-sm btn-circle"
+      aria-label={label}
+      title={label}
+    >
+      <SpotifyIcon className="size-4" />
+    </a>
   )
 }
 

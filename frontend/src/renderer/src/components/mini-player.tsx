@@ -4,6 +4,7 @@ import { useNowPlaying } from '@renderer/hooks/use-now-playing'
 import type { ChannelId } from '@renderer/lib/nts'
 import { Maximize2 } from 'lucide-react'
 import { actionLabel, ToggleIcon } from './player-bar'
+import { MuteButton, VolumeSlider } from './volume'
 import { Button } from '@renderer/components/ui/button'
 
 // The main process fixes the window at 380×96 (MINI_SIZE in main/window.ts),
@@ -24,7 +25,7 @@ function MiniPlayer() {
         <div className="size-[72px] shrink-0 rounded bg-base-300" />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="relative flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-1">
           {(['1', '2'] as ChannelId[]).map((id) => (
             <Button
@@ -40,6 +41,7 @@ function MiniPlayer() {
             <span className="badge badge-error badge-xs">LIVE</span>
           )}
           {status === 'error' && <span className="badge badge-warning badge-xs">Error</span>}
+          <MiniVolume />
         </div>
         <div className="truncate text-sm font-semibold" title={now?.title}>
           {now?.title ?? 'Pick a channel'}
@@ -70,6 +72,26 @@ function MiniPlayer() {
       </Button>
 
       {!isLive && <MiniProgress />}
+    </div>
+  )
+}
+
+// The row has no room for a slider, so it covers the title while the pointer is on the mute button
+// or the slider. It sits flush under the button so moving between them doesn't close it.
+function MiniVolume() {
+  return (
+    <div
+      className="group ml-auto flex"
+      onMouseLeave={(e) => {
+        // A clicked control keeps focus, and the next key press would bring the slider back.
+        const focused = document.activeElement
+        if (focused instanceof HTMLElement && e.currentTarget.contains(focused)) focused.blur()
+      }}
+    >
+      <MuteButton size="xs" />
+      <div className="app-no-drag absolute inset-x-0 top-6 bottom-0 hidden items-center bg-base-200 group-hover:flex group-active:flex group-has-focus-visible:flex">
+        <VolumeSlider className="w-full" />
+      </div>
     </div>
   )
 }

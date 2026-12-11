@@ -93,9 +93,17 @@ function LibraryRow({ item }: { item: LibraryItem }) {
         {meta?.artwork && <img src={meta.artwork} alt="" className="size-full object-cover" />}
       </div>
       <div className="min-w-0">
-        <p className="truncate font-medium">
-          {meta === undefined ? <span className="skeleton inline-block h-4 w-40" /> : title}
-        </p>
+        {meta === undefined ? (
+          <span className="skeleton inline-block h-4 w-40" />
+        ) : (
+          <Link
+            to="/shows/$showAlias/episode/$episodeAlias"
+            params={{ showAlias: item.showAlias, episodeAlias: item.episodeAlias }}
+            className="link link-hover block truncate font-medium"
+          >
+            {title}
+          </Link>
+        )}
         <p className="truncate text-xs opacity-60">
           <Link
             to="/shows/$showAlias"

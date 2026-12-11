@@ -11,7 +11,8 @@ const useWindow = create<TWindowStore>((_set, get) => ({
     if (get().mode === 'mini') get().setMode('full')
     else if (isSignedIn()) get().setMode('mini') // the mini player is for listening
   },
-  toggleFullScreen: () => void window.api.window.toggleFullScreen()
+  toggleFullScreen: () => void window.api.window.toggleFullScreen(),
+  exitFullScreen: () => void window.api.window.exitFullScreen()
 }))
 
 function startWindowSync(): () => void {

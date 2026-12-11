@@ -6,6 +6,7 @@ type TWindowStore = {
   setMode: (mode: WindowMode) => void
   toggleMini: () => void
   toggleFullScreen: () => void
+  exitFullScreen: () => void
 }
 
 export type { TWindowStore }

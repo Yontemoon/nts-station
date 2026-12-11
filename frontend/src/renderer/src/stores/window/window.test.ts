@@ -10,6 +10,7 @@ const api = {
   setMode: vi.fn<Api['setMode']>(),
   isFullScreen: vi.fn<Api['isFullScreen']>(),
   toggleFullScreen: vi.fn<Api['toggleFullScreen']>(),
+  exitFullScreen: vi.fn<Api['exitFullScreen']>(),
   onModeChange: vi.fn<Api['onModeChange']>(),
   onFullScreenChange: vi.fn<Api['onFullScreenChange']>()
 }
@@ -36,6 +37,13 @@ describe('window store', () => {
     useWindow.getState().toggleFullScreen()
     expect(api.toggleFullScreen).toHaveBeenCalledOnce()
     expect(useWindow.getState().isFullScreen).toBe(false)
+  })
+
+  it('exitFullScreen asks the main process and waits for it to confirm', () => {
+    useWindow.setState({ isFullScreen: true })
+    useWindow.getState().exitFullScreen()
+    expect(api.exitFullScreen).toHaveBeenCalledOnce()
+    expect(useWindow.getState().isFullScreen).toBe(true)
   })
 
   describe('toggleMini', () => {

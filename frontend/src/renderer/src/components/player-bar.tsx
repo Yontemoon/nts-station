@@ -130,7 +130,12 @@ function PlayerBar() {
           variant="ghost"
           size="sm"
           shape="square"
-          onClick={toggleFullScreen}
+          onClick={(e) => {
+            // After a mouse click the button keeps focus, so the next key press would draw a
+            // focus ring on it. `detail` is 0 for keyboard clicks, which should keep their focus.
+            if (e.detail > 0) e.currentTarget.blur()
+            toggleFullScreen()
+          }}
           aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
           title="Full screen (⌘⇧F)"
         >

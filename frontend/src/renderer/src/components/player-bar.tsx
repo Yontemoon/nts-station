@@ -11,18 +11,16 @@ import {
   Play,
   RotateCcw,
   RotateCw,
-  Square,
-  Volume2,
-  VolumeX
+  Square
 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Range } from '@renderer/components/ui/range'
+import { MuteButton, VolumeSlider } from './volume'
 
 function PlayerBar() {
-  const { status, error, volume, muted, toggle, setVolume, toggleMute } = usePlayer()
+  const { status, error, toggle } = usePlayer()
   const now = useNowPlaying()
   const { isFullScreen, toggleMini, toggleFullScreen } = useWindow()
-  const silent = muted || volume === 0
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center gap-4 border-t border-base-300 bg-base-200 px-4">
@@ -96,26 +94,8 @@ function PlayerBar() {
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          shape="square"
-          onClick={toggleMute}
-          aria-label={silent ? 'Unmute' : 'Mute'}
-          title={silent ? 'Unmute' : 'Mute'}
-        >
-          {silent ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
-        </Button>
-        <Range
-          size="xs"
-          min={0}
-          max={1}
-          step={0.01}
-          value={muted ? 0 : volume}
-          onChange={(e) => setVolume(Number(e.target.value))}
-          className="w-28"
-          aria-label="Volume"
-        />
+        <MuteButton />
+        <VolumeSlider className="w-28" />
         <Button
           variant="ghost"
           size="sm"
@@ -130,7 +110,12 @@ function PlayerBar() {
           variant="ghost"
           size="sm"
           shape="square"
-          onClick={toggleFullScreen}
+          onClick={(e) => {
+            // After a mouse click the button keeps focus, so the next key press would draw a
+            // focus ring on it. `detail` is 0 for keyboard clicks, which should keep their focus.
+            if (e.detail > 0) e.currentTarget.blur()
+            toggleFullScreen()
+          }}
           aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
           title="Full screen (⌘⇧F)"
         >

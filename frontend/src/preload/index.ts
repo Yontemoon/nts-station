@@ -14,6 +14,7 @@ const api: Api = {
     setMode: (mode: WindowMode) => ipcRenderer.invoke('window:set-mode', mode),
     isFullScreen: () => ipcRenderer.invoke('window:is-fullscreen'),
     toggleFullScreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),
+    exitFullScreen: () => ipcRenderer.invoke('window:exit-fullscreen'),
     onModeChange: (cb) => on<WindowMode>('window:mode', cb),
     onFullScreenChange: (cb) => on<boolean>('window:fullscreen', cb)
   },

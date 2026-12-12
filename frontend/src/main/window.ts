@@ -122,6 +122,11 @@ function registerWindowIpc(getWin: () => BrowserWindow | null): void {
     const win = getWin()
     if (win) await toggleFullScreen(win)
   })
+  // Separate from the toggle so pressing Esc twice can't put the window back in full screen.
+  ipcMain.handle('window:exit-fullscreen', () => {
+    const win = getWin()
+    if (win?.isFullScreen()) win.setFullScreen(false)
+  })
   ipcMain.handle('window:is-fullscreen', () => getWin()?.isFullScreen() ?? false)
 }
 

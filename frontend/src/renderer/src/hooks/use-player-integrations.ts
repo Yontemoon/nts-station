@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { usePlayer } from '@renderer/stores/player/player'
 import { useWindow } from '@renderer/stores/window/window'
+import { isTextEntry } from '@renderer/lib/keyboard'
 import { useNowPlaying } from './use-now-playing'
 
 const SEEK_STEP_SECONDS = 15
@@ -107,10 +108,7 @@ function useTrayBridge(): void {
 }
 
 function isTyping(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
-  )
+  return target instanceof HTMLElement && isTextEntry(target)
 }
 
 function useShortcuts(): void {
@@ -128,13 +126,26 @@ function useShortcuts(): void {
         return
       }
       if (mod || e.altKey || isTyping(e.target)) return
+      // An open dialog needs Space for its buttons and Esc to close.
+      if (document.querySelector('dialog[open]')) return
 
       if (e.code === 'Space') {
-        e.preventDefault() // don't also "click" a focused button
-        void usePlayer.getState().toggle()
+        // Don't also "click" a focused button. Repeats need this too, so it comes before the check.
+        e.preventDefault()
+        if (!e.repeat) void usePlayer.getState().toggle()
+      } else if (e.key === 'Escape') {
+        // Esc closes an open menu first.
+        if (!useWindow.getState().isFullScreen || document.querySelector(':popover-open')) return
+        e.preventDefault()
+        useWindow.getState().exitFullScreen()
       } else if (e.key === '1' || e.key === '2') {
         void usePlayer.getState().play(e.key)
-      } else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && isEpisode()) {
+      } else if (
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft') &&
+        isEpisode() &&
+        // A focused slider uses the arrow keys itself.
+        !(e.target instanceof HTMLInputElement)
+      ) {
         e.preventDefault()
         usePlayer.getState().seekBy(e.key === 'ArrowRight' ? SEEK_STEP_SECONDS : -SEEK_STEP_SECONDS)
       }

@@ -98,6 +98,8 @@ type Api = {
     setMode: (mode: WindowMode) => Promise<void>
     isFullScreen: () => Promise<boolean>
     toggleFullScreen: () => Promise<void>
+    /** Does nothing if the window isn't full screen. */
+    exitFullScreen: () => Promise<void>
     onModeChange: (cb: (mode: WindowMode) => void) => () => void
     onFullScreenChange: (cb: (fullScreen: boolean) => void) => () => void
   }

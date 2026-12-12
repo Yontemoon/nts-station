@@ -13,6 +13,7 @@ import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library/librar
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { Button } from '@renderer/components/ui/button'
 import { Loader } from '@renderer/components/ui/loader'
+import { Badge } from '@renderer/components/ui/badge'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias/')({
   // 'static' accepts cached data of any age, so going back to a show never waits. If the data is
@@ -56,9 +57,9 @@ function ShowPage() {
           {show.genres.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {show.genres.map((g) => (
-                <span key={g} className="badge badge-ghost badge-sm">
+                <Badge key={g} appearance="ghost" size="sm">
                   {g}
-                </span>
+                </Badge>
               ))}
             </div>
           )}
@@ -216,7 +217,9 @@ function EpisodeRow({ episode, showAlias, showName }: EpisodeRowProps) {
       </div>
       <div className="flex items-center gap-2">
         {source && (
-          <span className="badge badge-ghost badge-xs">{SOURCE_LABELS[source] ?? source}</span>
+          <Badge appearance="ghost" size="xs">
+            {SOURCE_LABELS[source] ?? source}
+          </Badge>
         )}
         <EpisodeAction track={track} downloadable={!!source} />
         {/* target="_blank" hands the link to the default browser via setWindowOpenHandler. */}

@@ -15,6 +15,7 @@ import { ensureLibraryLoaded } from '@renderer/stores/library/library'
 import { EpisodeAction } from '@renderer/components/episode-action'
 import { SpotifyIcon } from '@renderer/components/spotify-icon'
 import { Button } from '@renderer/components/ui/button'
+import { Badge } from '@renderer/components/ui/badge'
 
 export const Route = createFileRoute('/_authed/shows/$showAlias/episode/$episodeAlias')({
   loader: async ({ params, abortController }) => {
@@ -76,16 +77,18 @@ function EpisodePage() {
           {episode.genres.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {episode.genres.map((g) => (
-                <span key={g} className="badge badge-ghost badge-sm">
+                <Badge key={g} appearance="ghost" size="sm">
                   {g}
-                </span>
+                </Badge>
               ))}
             </div>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <EpisodeAction track={track} downloadable={!!source} />
             {source && (
-              <span className="badge badge-ghost badge-sm">{SOURCE_LABELS[source] ?? source}</span>
+              <Badge appearance="ghost" size="sm">
+                {SOURCE_LABELS[source] ?? source}
+              </Badge>
             )}
             {/* target="_blank" hands the link to the default browser via setWindowOpenHandler. */}
             <a

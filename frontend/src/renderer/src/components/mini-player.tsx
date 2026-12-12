@@ -6,6 +6,7 @@ import { Maximize2 } from 'lucide-react'
 import { actionLabel, ToggleIcon } from './player-bar'
 import { MuteButton, VolumeSlider } from './volume'
 import { Button } from '@renderer/components/ui/button'
+import { Badge } from '@renderer/components/ui/badge'
 
 // The main process fixes the window at 380×96 (MINI_SIZE in main/window.ts),
 // so this layout can't grow.
@@ -38,9 +39,15 @@ function MiniPlayer() {
             </Button>
           ))}
           {isLive && status === 'playing' && (
-            <span className="badge badge-error badge-xs">LIVE</span>
+            <Badge variant="error" size="xs">
+              LIVE
+            </Badge>
           )}
-          {status === 'error' && <span className="badge badge-warning badge-xs">Error</span>}
+          {status === 'error' && (
+            <Badge variant="warning" size="xs">
+              Error
+            </Badge>
+          )}
           <MiniVolume />
         </div>
         <div className="truncate text-sm font-semibold" title={now?.title}>

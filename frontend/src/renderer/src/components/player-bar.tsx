@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Range } from '@renderer/components/ui/range'
+import { Badge } from '@renderer/components/ui/badge'
 import { MuteButton, VolumeSlider } from './volume'
 
 function PlayerBar() {
@@ -33,15 +34,19 @@ function PlayerBar() {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {now?.channel && (
-              <span className="badge badge-neutral badge-sm">NTS {now.channel}</span>
+              <Badge variant="neutral" size="sm">
+                NTS {now.channel}
+              </Badge>
             )}
             {now?.isLive && status === 'playing' && (
-              <span className="badge badge-error badge-sm">LIVE</span>
+              <Badge variant="error" size="sm">
+                LIVE
+              </Badge>
             )}
             {status === 'error' && (
-              <span className="badge badge-warning badge-sm" title={error ?? undefined}>
+              <Badge variant="warning" size="sm" title={error ?? undefined}>
                 {error ?? 'Stream error'}
-              </span>
+              </Badge>
             )}
           </div>
           <div className="truncate font-semibold">

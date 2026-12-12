@@ -11,6 +11,7 @@ import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library/librar
 import { EpisodeAction } from '@renderer/components/episode-action'
 import type { FavouriteShow } from '../../../../preload/index.d'
 import { Button } from '@renderer/components/ui/button'
+import { Badge } from '@renderer/components/ui/badge'
 
 export const Route = createFileRoute('/_authed/favourites')({
   loader: async ({ location }) => {
@@ -128,9 +129,9 @@ function ShowCard({ show }: { show: FavouriteShow }) {
               <span className="opacity-60">Latest · </span>
               {formatBroadcastDate(episode.broadcastDate)}
               {source && (
-                <span className="badge badge-ghost badge-xs ml-1">
+                <Badge appearance="ghost" size="xs" className="ml-1">
                   {SOURCE_LABELS[source] ?? source}
-                </span>
+                </Badge>
               )}
             </span>
             <EpisodeAction

@@ -4,6 +4,7 @@ import { usePlayer } from '@renderer/stores/player/player'
 import { formatTimeRange, type ChannelId } from '@renderer/lib/nts'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardActions, CardTitle } from '@renderer/components/ui/card'
+import { Badge } from '@renderer/components/ui/badge'
 
 export const Route = createFileRoute('/_authed/')({
   component: Index
@@ -52,7 +53,9 @@ function ChannelCard({ id }: { id: ChannelId }) {
       }
     >
       <div className="flex items-center gap-2">
-        <span className="badge badge-neutral">NTS {id}</span>
+        <Badge appearance="outline" variant="primary">
+          NTS {id}
+        </Badge>
         {live && (
           <span className="text-sm opacity-60">
             {formatTimeRange(live.now.start, live.now.end)}
@@ -66,9 +69,9 @@ function ChannelCard({ id }: { id: ChannelId }) {
           {live.now.genres.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {live.now.genres.slice(0, 4).map((g) => (
-                <span key={g} className="badge badge-outline badge-sm">
+                <Badge key={g} appearance="outline" size="sm">
                   {g}
-                </span>
+                </Badge>
               ))}
             </div>
           )}

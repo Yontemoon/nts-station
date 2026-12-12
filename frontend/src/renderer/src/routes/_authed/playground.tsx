@@ -1,9 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { Heart, Plus } from 'lucide-react'
 import { Avatar, AvatarGroup } from '@renderer/components/ui/avatar'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardActions, CardTitle } from '@renderer/components/ui/card'
+import { Countdown } from '@renderer/components/ui/countdown'
 import { Dropdown, DropdownHeader } from '@renderer/components/ui/dropdown'
 import { Fab } from '@renderer/components/ui/fab'
 import { Fieldset, FieldsetLabel, FieldsetLegend } from '@renderer/components/ui/fieldset'
@@ -39,6 +41,26 @@ const AVATAR_IMAGE =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#bd93f9"/><stop offset="1" stop-color="#ff79c6"/></linearGradient></defs><rect width="1" height="1" fill="url(#g)"/></svg>'
   )
 
+const BADGE_VARIANTS: Prop<typeof Badge, 'variant'>[] = [
+  'default',
+  'neutral',
+  'primary',
+  'secondary',
+  'accent',
+  'info',
+  'success',
+  'warning',
+  'error'
+]
+const BADGE_APPEARANCES: Prop<typeof Badge, 'appearance'>[] = [
+  'default',
+  'outline',
+  'dash',
+  'soft',
+  'ghost'
+]
+const BADGE_SIZES: Prop<typeof Badge, 'size'>[] = ['xs', 'sm', 'md', 'lg', 'xl']
+
 const BUTTON_VARIANTS: Prop<typeof Button, 'variant'>[] = [
   'default',
   'primary',
@@ -52,6 +74,9 @@ const BUTTON_VARIANTS: Prop<typeof Button, 'variant'>[] = [
 ]
 const BUTTON_SIZES: Prop<typeof Button, 'size'>[] = ['xs', 'sm', 'md', 'lg']
 const CARD_SIZES: Prop<typeof Card, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const COUNTDOWN_DIGITS: Prop<typeof Countdown, 'digits'>[] = [1, 2, 3]
+// The countdown has no size classes of its own; it follows the text size.
+const COUNTDOWN_TEXT_SIZES = ['text-xl', 'text-3xl', 'text-5xl'] as const
 const DROPDOWN_ALIGNS: Prop<typeof Dropdown, 'align'>[] = ['start', 'center', 'end']
 const DROPDOWN_POSITIONS: Prop<typeof Dropdown, 'position'>[] = ['top', 'bottom', 'left', 'right']
 const INPUT_VARIANTS: Prop<typeof Input, 'variant'>[] = [
@@ -157,6 +182,41 @@ function Playground() {
         </Row>
       </Section>
 
+      <Section title="Badge">
+        <Row label="variant">
+          {BADGE_VARIANTS.map((v) => (
+            <Badge key={v} variant={v}>
+              {v}
+            </Badge>
+          ))}
+        </Row>
+        {/* Every appearance against every colour, since the two combine. */}
+        {BADGE_APPEARANCES.filter((a) => a !== 'default').map((a) => (
+          <Row key={a} label={`appearance: ${a}`}>
+            {BADGE_VARIANTS.map((v) => (
+              <Badge key={v} variant={v} appearance={a}>
+                {v}
+              </Badge>
+            ))}
+          </Row>
+        ))}
+        <Row label="size">
+          {BADGE_SIZES.map((s) => (
+            <Badge key={s} variant="primary" size={s}>
+              {s}
+            </Badge>
+          ))}
+        </Row>
+        <Row label="with icon">
+          <Badge variant="error" size="sm">
+            LIVE
+          </Badge>
+          <Badge variant="success" appearance="soft">
+            <Heart className="size-3" /> Favourite
+          </Badge>
+        </Row>
+      </Section>
+
       <Section title="Button">
         <Row label="variant">
           {BUTTON_VARIANTS.map((v) => (
@@ -213,6 +273,30 @@ function Playground() {
             <CardTitle>With image</CardTitle>
             <p>Image slot above the body.</p>
           </Card>
+        </Row>
+      </Section>
+
+      <Section title="Countdown">
+        <CountdownDemo />
+        <Row label="digits (value 7)">
+          {COUNTDOWN_DIGITS.map((d) => (
+            <div key={d} className="flex flex-col items-center gap-1 text-xs">
+              <Countdown value={7} digits={d} className="font-mono text-3xl" />
+              {d}
+            </div>
+          ))}
+        </Row>
+        <Row label="size (text classes)">
+          {COUNTDOWN_TEXT_SIZES.map((t) => (
+            <div key={t} className="flex flex-col items-center gap-1 text-xs">
+              <Countdown value={42} className={`font-mono ${t}`} />
+              {t}
+            </div>
+          ))}
+        </Row>
+        <Row label="clamped (-5 and 1500)">
+          <Countdown value={-5} className="font-mono text-3xl" />
+          <Countdown value={1500} className="font-mono text-3xl" />
         </Row>
       </Section>
 
@@ -530,6 +614,41 @@ function FabDemo({
         ))}
       </Fab>
     </div>
+  )
+}
+
+// Ticks for real, to show the digits rolling over.
+function CountdownDemo() {
+  const [left, setLeft] = useState(3725)
+  const [running, setRunning] = useState(true)
+
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : 3725)), 1000)
+    return () => clearInterval(id)
+  }, [running])
+
+  return (
+    <Row label="live (hours : minutes : seconds)">
+      <span className="flex font-mono text-4xl leading-none">
+        <Countdown
+          value={Math.floor(left / 3600)}
+          digits={2}
+          aria-label={`${Math.floor(left / 3600)} hours`}
+        />
+        :
+        <Countdown
+          value={Math.floor(left / 60) % 60}
+          digits={2}
+          aria-label={`${Math.floor(left / 60) % 60} minutes`}
+        />
+        :
+        <Countdown value={left % 60} digits={2} aria-label={`${left % 60} seconds`} />
+      </span>
+      <Button variant="outline" size="sm" onClick={() => setRunning((r) => !r)}>
+        {running ? 'Pause' : 'Resume'}
+      </Button>
+    </Row>
   )
 }
 

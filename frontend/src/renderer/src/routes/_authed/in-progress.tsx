@@ -2,14 +2,13 @@ import { useEffect, useMemo } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { EpisodeAction } from '@renderer/components/episode-action'
+import { EpisodeProgress } from '@renderer/components/episode-progress'
 import { PageLoader } from '@renderer/components/page-loader'
 import { Button } from '@renderer/components/ui/button'
 import { List, ListRow } from '@renderer/components/ui/list'
 import { useEpisodeMetadata } from '@renderer/hooks/use-episode-metadata'
-import { formatClock } from '@renderer/hooks/use-now-playing'
 import { parseEpisodeId } from '@renderer/lib/episode-id'
 import { formatBroadcastDate } from '@renderer/lib/nts-shows'
-import { timeLeft } from '@renderer/lib/time-left'
 import { ensureLibraryLoaded, useLibrary } from '@renderer/stores/library/library'
 import { isSameTrack, usePlayer } from '@renderer/stores/player/player'
 import { mostRecentFirst, usePositions } from '@renderer/stores/positions/positions'
@@ -65,7 +64,6 @@ function InProgressRow({ id, position }: { id: string; position: EpisodePosition
 
   const title = meta?.title ?? episodeAlias
   const date = meta ? formatBroadcastDate(meta.broadcast) : undefined
-  const { seconds, duration } = position
 
   return (
     <ListRow className="items-center">
@@ -90,19 +88,7 @@ function InProgressRow({ id, position }: { id: string; position: EpisodePosition
           </Link>
           {date && ` · ${date}`}
         </p>
-        <div className="mt-1 flex items-center gap-3 text-xs">
-          {duration && (
-            <progress
-              className="progress h-1 max-w-64 progress-primary"
-              value={seconds}
-              max={duration}
-              aria-label={`Progress through ${title}`}
-            />
-          )}
-          <span className="shrink-0 tabular-nums opacity-60">
-            {duration ? timeLeft(seconds, duration) : `Stopped at ${formatClock(seconds)}`}
-          </span>
-        </div>
+        <EpisodeProgress position={position} title={title} className="mt-1" />
       </div>
       <div className="flex items-center gap-1">
         <EpisodeAction

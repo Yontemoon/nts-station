@@ -8,14 +8,21 @@ import type { DownloadJob, LibraryItem } from '../../../../preload/index.d'
 import { Button } from '@renderer/components/ui/button'
 import { downloadStage, stageSummary } from '@renderer/lib/download-stage'
 import { PageLoader } from '@renderer/components/page-loader'
+import { EpisodeProgress } from '@renderer/components/episode-progress'
+import { episodeId } from '@renderer/lib/episode-id'
+import { usePositions } from '@renderer/stores/positions/positions'
 
 export const Route = createFileRoute('/_authed/library')({
   component: Library
 })
 
+type Filter = 'all' | 'in-progress'
+
 function Library() {
   const { items, jobs, loaded, error, refresh } = useLibrary()
   const [refreshing, setRefreshing] = useState(false)
+  const [filter, setFilter] = useState<Filter>('all')
+  const positions = usePositions((s) => s.positions)
 
   useEffect(() => {
     // Always refetch here: auto-downloads land on the server without the app knowing.
@@ -28,9 +35,12 @@ function Library() {
     setRefreshing(false)
   }
 
-  const inProgress = Object.values(jobs).filter(
+  const downloading = Object.values(jobs).filter(
     (j) => ACTIVE_STATUSES.includes(j.status) || j.status === 'failed'
   )
+
+  const started = items.filter((i) => positions[episodeId(i.showAlias, i.episodeAlias)])
+  const shown = filter === 'in-progress' ? started : items
 
   return (
     <div className="p-6">
@@ -43,11 +53,11 @@ function Library() {
 
       {error && <div className="alert alert-warning mb-4 text-sm">{error}</div>}
 
-      {inProgress.length > 0 && (
+      {downloading.length > 0 && (
         <section className="mb-6">
           <h2 className="mb-2 text-sm font-semibold opacity-70">Downloads</h2>
           <ul className="list rounded-box bg-base-200">
-            {inProgress.map((job) => (
+            {downloading.map((job) => (
               <JobRow key={job.id} job={job} />
             ))}
           </ul>
@@ -62,11 +72,40 @@ function Library() {
           favourite.
         </p>
       ) : (
-        <ul className="list rounded-box bg-base-200">
-          {items.map((item) => (
-            <LibraryRow key={item.key} item={item} />
-          ))}
-        </ul>
+        <>
+          <div className="mb-3 join" role="group" aria-label="Show">
+            <Button
+              size="sm"
+              variant={filter === 'all' ? 'primary' : 'default'}
+              className="join-item"
+              aria-pressed={filter === 'all'}
+              onClick={() => setFilter('all')}
+            >
+              All ({items.length})
+            </Button>
+            <Button
+              size="sm"
+              variant={filter === 'in-progress' ? 'primary' : 'default'}
+              className="join-item"
+              aria-pressed={filter === 'in-progress'}
+              onClick={() => setFilter('in-progress')}
+            >
+              In progress ({started.length})
+            </Button>
+          </div>
+          {shown.length === 0 ? (
+            <p className="opacity-70">
+              None of your saved episodes are in progress. Episodes you&apos;ve started but not
+              finished show up here.
+            </p>
+          ) : (
+            <ul className="list rounded-box bg-base-200">
+              {shown.map((item) => (
+                <LibraryRow key={item.key} item={item} />
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
   )
@@ -75,6 +114,7 @@ function Library() {
 function LibraryRow({ item }: { item: LibraryItem }) {
   const remove = useLibrary((s) => s.remove)
   const meta = useEpisodeMetadata(item.showAlias, item.episodeAlias)
+  const position = usePositions((s) => s.positions[episodeId(item.showAlias, item.episodeAlias)])
   const [removing, setRemoving] = useState(false)
 
   const title = meta?.title ?? item.episodeAlias
@@ -114,6 +154,7 @@ function LibraryRow({ item }: { item: LibraryItem }) {
           </Link>
           {date && ` · ${date}`} · {formatSize(item.size)}
         </p>
+        {position && <EpisodeProgress position={position} title={title} className="mt-1" />}
       </div>
       <div className="flex items-center gap-1">
         <EpisodeAction

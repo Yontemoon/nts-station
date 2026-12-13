@@ -14,7 +14,6 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedFavouritesRouteImport } from './routes/_authed/favourites'
-import { Route as AuthedInProgressRouteImport } from './routes/_authed/in-progress'
 import { Route as AuthedLibraryRouteImport } from './routes/_authed/library'
 import { Route as AuthedPlaygroundRouteImport } from './routes/_authed/playground'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
@@ -43,11 +42,6 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
 const AuthedFavouritesRoute = AuthedFavouritesRouteImport.update({
   id: '/favourites',
   path: '/favourites',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedInProgressRoute = AuthedInProgressRouteImport.update({
-  id: '/in-progress',
-  path: '/in-progress',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedLibraryRoute = AuthedLibraryRouteImport.update({
@@ -83,7 +77,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/signin': typeof SigninRoute
   '/favourites': typeof AuthedFavouritesRoute
-  '/in-progress': typeof AuthedInProgressRoute
   '/library': typeof AuthedLibraryRoute
   '/playground': typeof AuthedPlaygroundRoute
   '/settings': typeof AuthedSettingsRoute
@@ -94,7 +87,6 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/signin': typeof SigninRoute
   '/favourites': typeof AuthedFavouritesRoute
-  '/in-progress': typeof AuthedInProgressRoute
   '/library': typeof AuthedLibraryRoute
   '/playground': typeof AuthedPlaygroundRoute
   '/settings': typeof AuthedSettingsRoute
@@ -108,7 +100,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/signin': typeof SigninRoute
   '/_authed/favourites': typeof AuthedFavouritesRoute
-  '/_authed/in-progress': typeof AuthedInProgressRoute
   '/_authed/library': typeof AuthedLibraryRoute
   '/_authed/playground': typeof AuthedPlaygroundRoute
   '/_authed/settings': typeof AuthedSettingsRoute
@@ -123,7 +114,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/signin'
     | '/favourites'
-    | '/in-progress'
     | '/library'
     | '/playground'
     | '/settings'
@@ -134,7 +124,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/signin'
     | '/favourites'
-    | '/in-progress'
     | '/library'
     | '/playground'
     | '/settings'
@@ -147,7 +136,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/signin'
     | '/_authed/favourites'
-    | '/_authed/in-progress'
     | '/_authed/library'
     | '/_authed/playground'
     | '/_authed/settings'
@@ -199,13 +187,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedFavouritesRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/in-progress': {
-      id: '/_authed/in-progress'
-      path: '/in-progress'
-      fullPath: '/in-progress'
-      preLoaderRoute: typeof AuthedInProgressRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/library': {
       id: '/_authed/library'
       path: '/library'
@@ -246,7 +227,6 @@ declare module '@tanstack/react-router' {
 
 interface AuthedRouteChildren {
   AuthedFavouritesRoute: typeof AuthedFavouritesRoute
-  AuthedInProgressRoute: typeof AuthedInProgressRoute
   AuthedLibraryRoute: typeof AuthedLibraryRoute
   AuthedPlaygroundRoute: typeof AuthedPlaygroundRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
@@ -257,7 +237,6 @@ interface AuthedRouteChildren {
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedFavouritesRoute: AuthedFavouritesRoute,
-  AuthedInProgressRoute: AuthedInProgressRoute,
   AuthedLibraryRoute: AuthedLibraryRoute,
   AuthedPlaygroundRoute: AuthedPlaygroundRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,

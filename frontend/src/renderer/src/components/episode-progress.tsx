@@ -10,7 +10,6 @@ type EpisodeProgressProps = {
   className?: string
 }
 
-// Shared by In progress and Library so the two pages show listening progress the same way.
 function EpisodeProgress({ position, title, className = '' }: EpisodeProgressProps) {
   const { seconds, duration } = position
   const classes = ['flex items-center gap-3 text-xs', className].filter(Boolean).join(' ')

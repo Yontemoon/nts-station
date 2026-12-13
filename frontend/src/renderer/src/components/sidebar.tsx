@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { CirclePlay, Heart, Library, Radio, type LucideIcon } from 'lucide-react'
+import { Heart, Library, Radio, type LucideIcon } from 'lucide-react'
 import { TitleBar } from '@renderer/components/title-bar'
 
 type NavItem = {
-  to: '/' | '/favourites' | '/in-progress' | '/library'
+  to: '/' | '/favourites' | '/library'
   label: string
   icon: LucideIcon
 }
@@ -11,7 +11,6 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Live', icon: Radio },
   { to: '/favourites', label: 'Favourites', icon: Heart },
-  { to: '/in-progress', label: 'In progress', icon: CirclePlay },
   { to: '/library', label: 'Library', icon: Library }
 ]
 

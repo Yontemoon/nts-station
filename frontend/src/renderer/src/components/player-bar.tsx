@@ -27,7 +27,18 @@ function PlayerBar() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center gap-4 border-t border-base-300 bg-base-200 px-4">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        {now?.artwork ? (
+        {now?.artwork && now.episode ? (
+          <Link
+            to="/shows/$showAlias/episode/$episodeAlias"
+            params={now.episode}
+            // The image is decorative (alt=""), so the link needs its own name.
+            aria-label="Go to episode"
+            title="Go to episode"
+            className="shrink-0"
+          >
+            <img src={now.artwork} alt="" className="size-12 rounded object-cover" />
+          </Link>
+        ) : now?.artwork ? (
           <img src={now.artwork} alt="" className="size-12 rounded object-cover" />
         ) : (
           <div className="size-12 rounded bg-base-300" />

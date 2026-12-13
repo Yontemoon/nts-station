@@ -3,6 +3,7 @@ import { usePlayer } from '@renderer/stores/player/player'
 import type { PlayerStatus } from '@renderer/stores/player/player.types'
 import { useWindow } from '@renderer/stores/window/window'
 import { formatClock, useNowPlaying } from '@renderer/hooks/use-now-playing'
+import { RollingClock } from './rolling-clock'
 import {
   Maximize,
   Minimize,
@@ -164,7 +165,7 @@ function SeekBar() {
 
   return (
     <div className="flex w-full items-center gap-2 text-xs tabular-nums opacity-80">
-      <span className="w-14 text-right">{formatClock(currentTime)}</span>
+      <RollingClock seconds={currentTime} className="w-14 justify-end" />
       <Range
         size="xs"
         min={0}

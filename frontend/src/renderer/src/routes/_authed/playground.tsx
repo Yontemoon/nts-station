@@ -14,6 +14,7 @@ import { Label } from '@renderer/components/ui/label'
 import { List, ListHeader, ListRow } from '@renderer/components/ui/list'
 import { Loader } from '@renderer/components/ui/loader'
 import { Modal } from '@renderer/components/ui/modal'
+import { Progress } from '@renderer/components/ui/progress'
 import { Range } from '@renderer/components/ui/range'
 import { Toast, ToastMessage } from '@renderer/components/ui/toast'
 import { Tooltip } from '@renderer/components/ui/tooltip'
@@ -89,6 +90,17 @@ const INPUT_VARIANTS: Prop<typeof Input, 'variant'>[] = [
   'error'
 ]
 const INPUT_SIZES: Prop<typeof Input, 'size'>[] = ['xs', 'sm', 'md', 'lg']
+const PROGRESS_VARIANTS: Prop<typeof Progress, 'variant'>[] = [
+  'default',
+  'neutral',
+  'primary',
+  'secondary',
+  'accent',
+  'info',
+  'success',
+  'warning',
+  'error'
+]
 const RANGE_VARIANTS: Prop<typeof Range, 'variant'>[] = [
   'default',
   'primary',
@@ -360,6 +372,30 @@ function Playground() {
             {INPUT_SIZES.map((s) => (
               <Input key={s} size={s} placeholder={s} className="w-40" />
             ))}
+          </Row>
+        </Section>
+
+        <Section title="Progress">
+          <Row label="variant (value 60 of 100)">
+            {PROGRESS_VARIANTS.map((v) => (
+              <div key={v} className="flex w-40 flex-col gap-1 text-xs">
+                {v}
+                <Progress variant={v} value={60} max={100} aria-label={`${v} progress`} />
+              </div>
+            ))}
+          </Row>
+          <Row label="height (className)">
+            {(['h-1', 'h-2', 'h-4'] as const).map((h) => (
+              <div key={h} className="flex w-40 flex-col gap-1 text-xs">
+                {h}
+                <Progress variant="primary" value={40} max={100} className={h} aria-label={h} />
+              </div>
+            ))}
+          </Row>
+          <Row label="indeterminate (no value) / empty / full">
+            <Progress variant="primary" className="w-40" aria-label="Loading" />
+            <Progress variant="primary" value={0} max={100} className="w-40" aria-label="Empty" />
+            <Progress variant="primary" value={100} max={100} className="w-40" aria-label="Full" />
           </Row>
         </Section>
 

@@ -196,11 +196,19 @@ function EpisodeRow({ episode, showAlias, showName }: EpisodeRowProps) {
 
   return (
     <li className="list-row items-center" title={episode.description}>
-      <div className="size-12 overflow-hidden rounded bg-base-300">
+      {/* A bigger click target for the mouse only: the title beside it is the same link, so
+          keyboard and screen reader users would otherwise meet it twice. */}
+      <Link
+        to="/shows/$showAlias/episode/$episodeAlias"
+        params={{ showAlias, episodeAlias: episode.alias }}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="block size-12 overflow-hidden rounded bg-base-300"
+      >
         {episode.artwork && (
           <img src={episode.artwork} alt="" loading="lazy" className="size-full object-cover" />
         )}
-      </div>
+      </Link>
       <div className="min-w-0">
         <Link
           to="/shows/$showAlias/episode/$episodeAlias"

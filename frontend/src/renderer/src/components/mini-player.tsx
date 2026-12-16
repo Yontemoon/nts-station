@@ -1,3 +1,4 @@
+import { useEffect, useReducer } from 'react'
 import { usePlayer } from '@renderer/stores/player/player'
 import { useWindow } from '@renderer/stores/window/window'
 import { useNowPlaying } from '@renderer/hooks/use-now-playing'
@@ -5,6 +6,7 @@ import type { ChannelId } from '@renderer/lib/nts'
 import { Maximize2 } from 'lucide-react'
 import { actionLabel, ToggleIcon } from './player-bar'
 import { MuteButton, VolumeSlider } from './volume'
+import { CLOSED_VOLUME_OVERLAY, CLOSE_DELAY_MS, reduceVolumeOverlay } from './mini-volume-open'
 import { Button } from '@renderer/components/ui/button'
 import { Badge } from '@renderer/components/ui/badge'
 
@@ -84,21 +86,48 @@ function MiniPlayer() {
 }
 
 // The row has no room for a slider, so it covers the title while the pointer is on the mute button
-// or the slider. It sits flush under the button so moving between them doesn't close it.
+// or the slider. It sits flush under the button so moving between them doesn't close it, and it
+// closes on a short delay rather than the instant the pointer leaves (#45): on macOS the window is
+// a drag region, so the pointer drifting a pixel off the thin slider used to make it vanish.
 function MiniVolume() {
+  const [overlay, dispatch] = useReducer(reduceVolumeOverlay, CLOSED_VOLUME_OVERLAY)
+
+  // The reducer only says "this should close"; the timer here is what actually closes it, and a
+  // return to the button or slider clears it before it fires.
+  useEffect(() => {
+    if (!overlay.closing) return
+    const id = window.setTimeout(() => dispatch('timeout'), CLOSE_DELAY_MS)
+    return () => window.clearTimeout(id)
+  }, [overlay.closing])
+
   return (
     <div
-      className="group ml-auto flex"
-      onMouseLeave={(e) => {
+      className="ml-auto flex"
+      onPointerEnter={() => dispatch('enter')}
+      onPointerLeave={(e) => {
         // A clicked control keeps focus, and the next key press would bring the slider back.
         const focused = document.activeElement
         if (focused instanceof HTMLElement && e.currentTarget.contains(focused)) focused.blur()
+        dispatch('leave')
+      }}
+      onFocus={() => dispatch('focus')}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) dispatch('blur')
       }}
     >
       <MuteButton size="xs" />
-      <div className="app-no-drag absolute inset-x-0 top-6 bottom-0 hidden items-center bg-base-200 group-hover:flex group-active:flex group-has-focus-visible:flex">
-        <VolumeSlider className="w-full" />
-      </div>
+      {overlay.open && (
+        // Taller than the visible slider and a little wider, so a few pixels of drift stay
+        // inside. It starts below the channel buttons so it can't cover them.
+        <div
+          className="app-no-drag absolute inset-x-0 top-4 bottom-0 z-10 flex items-center bg-base-200"
+          onPointerDown={() => dispatch('press')}
+          onPointerUp={() => dispatch('release')}
+          onPointerCancel={() => dispatch('release')}
+        >
+          <VolumeSlider className="w-full" />
+        </div>
+      )}
     </div>
   )
 }
